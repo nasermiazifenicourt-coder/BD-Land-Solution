@@ -90,7 +90,7 @@
   /* ================= প্রিন্ট স্টুডিও ================= */
   tool('printstudio', '🖨️', 'প্রিন্ট স্টুডিও', 'অনেক হিসাব একসাথে রিপোর্ট', G3, () => {
     const KEY = 'bhumi_report_v1', box = h('div'), title = h('input', { placeholder: 'রিপোর্টের শিরোনাম', value: prefs.reportTitle || 'জরিপ প্রতিবেদন', oninput() { prefs.reportTitle = title.value; savePrefs(); } });
-    const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }, set = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+    const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]').filter(x => x && x.title); } catch (e) { return []; } }, set = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
     function draw() {
       const a = get(); box.replaceChildren(a.length ? '' : h('p', { class: 'note' }, 'এখনো কিছু যোগ হয়নি। কোয়াড মাস্টার, খতিয়ান বা উত্তরাধিকারে হিসাব করে "রিপোর্টে যোগ" চাপুন।'),
         ...a.map((s, i) => h('div', { class: 'card' }, h('b', {}, bd(i + 1) + '. ' + s.title), h('div', { class: 'row' }, act('↑', () => { if (i) { [a[i - 1], a[i]] = [a[i], a[i - 1]]; set(a); draw(); } }), act('↓', () => { if (i < a.length - 1) { [a[i + 1], a[i]] = [a[i], a[i + 1]]; set(a); draw(); } }), act('মুছুন', () => { a.splice(i, 1); set(a); draw(); })))));
