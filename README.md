@@ -1,18 +1,9 @@
 # BD Land Solution
 
-জমি মাপা, ভাগ-বন্টন ও হিসাবের ফ্রি Android অ্যাপ। লগইন Law Academy BD (lawacademybd.com) ইউজারদের সাথে যুক্ত।
+ভূমি জরিপ ও জমি হিসাবের ফ্রি Android অ্যাপ। টুলগুলো Advocate Assistant অ্যাপের ভূমি জরিপ অংশের হুবহু কপি।
 
-## ফোল্ডার
-- `web/` — অ্যাপের পেজ ও হিসাব (HTML/JS, অফলাইনে চলে)। অ্যাপ এখান থেকেই পেজ নেয়।
-- `app/` — Android WebView র‍্যাপার (Kotlin)
-- `wp-plugin/miazi-land-auth/` — lawacademybd.com সাইটে বসানোর লগইন প্লাগিন
-- `tests/` — হিসাবের টেস্ট (`node tests/core.test.js`, `node tests/divide.test.js`)
+- `web/tools/land.html` — ১৬টি জরিপ টুল (গড় পদ্ধতি ১-২, হেরন, কোণ-বাহু, ভাগবণ্টন ১-২, আয়তক্ষেত্র, ত্রিভুজ, চতুর্ভুজ, ট্রাপিজিয়াম, বৃত্ত, উপবৃত্ত, কো-অর্ডিনেট, অফসেট, এককের রূপান্তর, দুই হিসাবের ব্যবধান)
+- `web/tools/khatian.html` — খতিয়ান হিস্যা ক্যালকুলেটর
+- `app/` — Android WebView র‍্যাপার (Kotlin); পেজ আসে `web/` থেকে, ইন্টারনেট লাগে না
 
-## APK বানানো
-`main` ব্রাঞ্চে পুশ করলেই GitHub Actions APK বানায়। Actions ট্যাব → সর্বশেষ রান → Artifacts, অথবা Releases পেজ থেকে নামান।
-
-এটা debug APK (ফোনে সরাসরি ইনস্টল করা যায়)। Google Play-র জন্য signed release বিল্ড আলাদা করে সেট করতে হবে।
-
-## লগইন সেটআপ
-1. `wp-plugin/miazi-land-auth` ফোল্ডার zip করে lawacademybd.com-এর প্লাগিনে আপলোড ও চালু করুন।
-2. অ্যাপে ইমেইল/ইউজারনেম ও পাসওয়ার্ড দিয়ে লগইন হবে।
+`main` ব্রাঞ্চে পুশ করলেই GitHub Actions debug APK বানায় (Actions → Artifacts, অথবা Releases)।
