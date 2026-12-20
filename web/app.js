@@ -17,7 +17,7 @@
     kids.flat().forEach(k => e.append(k && k.nodeType ? k : document.createTextNode(k == null ? '' : k)));
     return e;
   }
-  const num = (el) => C.parseNum(el.value);
+  const num = (el) => C.parseNum((el && el.el ? el.el : el).value);
   const bn = (n, dp = 4) => C.fmt(n, dp, true);
   function field(label, attrs) { const i = h('input', Object.assign({ inputmode: 'decimal', autocomplete: 'off' }, attrs)); return { el: i, wrap: h('div', {}, h('label', {}, label), i) }; }
   function unitSelect(def) {
@@ -231,6 +231,6 @@
     home();
     Auth.revalidate().then(r => { if (!r) { try { localStorage.setItem('bhumi_guest_v1', '1'); } catch (e) {} start(); } });
   }
-  window.BhumiUI = { setHomeHook(f) { homeHook = f; }, h, field, unitSelect, table, areaRows, runner, need, num, bn, panel, tool, prefs, savePrefs, home, open };
+  window.BhumiUI = { TOOLS, setHomeHook(f) { homeHook = f; }, h, field, unitSelect, table, areaRows, runner, need, num, bn, panel, tool, prefs, savePrefs, home, open };
   window.addEventListener('load', start);
 })();
