@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>টাইম ক্যালকুলেটর</title><link rel="stylesheet" href="tool.css"><script src="tool.js"></script>
+<style>
+.mnb{width:40px;height:40px;border-radius:12px;background:#ff9a00;color:#111;display:grid;place-items:center;flex:none;border:0;margin-left:4px}
+.mnb svg{width:22px;height:22px}
+.mn-scrim{position:fixed;inset:0;background:rgba(2,6,23,.35);z-index:60;display:none}
+.mn-scrim.open{display:block}
+.mn{position:fixed;top:64px;right:10px;width:min(300px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -12px rgba(2,6,23,.45);z-index:61;padding:8px;transform:scale(.96) translateY(-6px);opacity:0;pointer-events:none;transition:.15s;transform-origin:top right}
+.mn.open{transform:none;opacity:1;pointer-events:auto}
+.mn .mh{font-size:12px;font-weight:800;color:var(--sub);padding:6px 10px 8px}
+.mn button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px;font-size:14.5px;font-weight:700;color:var(--ink)}
+.mn button .i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none;font-size:18px}
+.mn button small{display:block;font-size:11.5px;font-weight:600;color:var(--sub)}
+.mn button.on{background:var(--panel2);outline:1.5px solid var(--brand)}
+.vt{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+.vt .i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:21px;flex:none}
+.vt b{display:block;font-size:16px;font-weight:800}
+.vt small{display:block;font-size:12px;color:var(--sub)}
+.fld{display:block;border:1.5px solid var(--c2,var(--line));border-left:6px solid var(--c,var(--brand));background:var(--c1,var(--panel2));border-radius:14px;padding:8px 10px;margin-bottom:9px}
+.fld span{display:block;font-size:12px;font-weight:800;color:var(--ink);margin-bottom:5px}
+.fld input,.fld select{width:100%;border:1.5px solid var(--c2,var(--line));background:var(--panel);border-radius:10px;padding:9px 10px;font-size:16px;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.two>*{min-width:0}
+.fld input[type=date]{min-width:0;max-width:100%;font-size:15px;padding:9px 6px}
+.period .fld{padding:7px 7px}
+.hero{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--h1,#0f766e),var(--h2,#14b8a6));box-shadow:0 14px 30px -16px var(--h1,#0f766e);margin-bottom:12px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero .l{font-size:12.5px;font-weight:700;opacity:.9}
+.hero .n{font-size:40px;font-weight:800;line-height:1.1}
+.hero .n span{font-size:17px;font-weight:700}
+.hero .s{font-size:13px;opacity:.95;margin-top:4px}
+.ymd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.ymd div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;box-shadow:var(--shadow)}
+.ymd b{display:block;font-size:28px;font-weight:800;line-height:1.1;color:var(--c,var(--brand))}
+.ymd small{font-size:12px;color:var(--sub);font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stats div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.stats small{display:block;font-size:11.5px;color:var(--faint);font-weight:700}
+.stats b{font-size:16px;font-weight:800}
+.bday{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(236,72,153,.13),rgba(245,158,11,.12));border:1.5px solid rgba(236,72,153,.35);border-radius:20px;padding:14px;margin-bottom:12px}
+.ring{width:92px;height:92px;flex:none;position:relative}
+.ring svg{width:92px;height:92px;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring .c b{font-size:24px;font-weight:800;color:#db2777}
+.ring .c small{font-size:11px;color:var(--sub);font-weight:700}
+.bday h3{margin:0 0 4px;font-size:15px}
+.bday p{margin:0;font-size:13px;line-height:1.55;color:var(--sub)}
+.bday p b{color:var(--ink)}
+.today{font-size:20px;text-align:center;font-weight:800;padding:10px;border-radius:16px;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;margin-bottom:12px}
+.period{border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:9px 10px 2px;margin-bottom:10px;background:var(--panel)}
+.period .ph{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.period .ph b{flex:1;font-size:13.5px;color:var(--c)}
+.period .ph .d{font-size:13px;font-weight:800;color:var(--ink)}
+.x{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--bad);font-weight:800;flex:none}
+.add{width:100%;border:2px dashed var(--brand);background:transparent;color:var(--brand);border-radius:14px;padding:10px;font-weight:800;font-size:13.5px;margin-bottom:10px}
+.ms{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.ms span{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;border:1.5px solid var(--line);color:var(--faint)}
+.ms span.hit{background:#0f766e;border-color:#0f766e;color:#fff}
+.bar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;border:1px solid var(--line);margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#6366f1)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;margin:4px 2px 4px}
+.chk input{width:20px;height:20px}
+.note{font-size:12.5px;color:var(--sub);line-height:1.6;background:var(--panel2);border-radius:12px;padding:9px 11px;border:1px solid var(--line);margin-bottom:10px}
+</style></head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="mn-scrim" id="scrim"></div>
+<nav class="mn" id="menu" aria-label="সময় ক্যালকুলেটরের অপশন"></nav>
+<script>
+(function () {
+  T.top('টাইম ক্যালকুলেটর');
+  var WD = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+  var MN = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  function parse(v) { if (!v) return null; var p = String(v).split('-').map(Number); return p.length === 3 && p[0] ? { y: p[0], m: p[1], d: p[2] } : null; }
+  function utc(o) { return Date.UTC(o.y, o.m - 1, o.d); }
+  function dim(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function wd(o) { return new Date(utc(o)).getUTCDay(); }
+  function fmt(o) { return T.bn(o.d) + ' ' + MN[o.m - 1] + ' ' + T.bn(o.y) + ', ' + WD[wd(o)]; }
+  function iso(o) { return o.y + '-' + String(o.m).padStart(2, '0') + '-' + String(o.d).padStart(2, '0'); }
+  function ymd(a, b) {
+    var y = b.y - a.y, m = b.m - a.m, d = b.d - a.d;
+    if (d < 0) { m--; var pm = b.m - 1 || 12, py = b.m - 1 ? b.y : b.y - 1; d += dim(py, pm); }
+    if (m < 0) { y--; m += 12; }
+    return { y: y, m: m, d: d };
+  }
+  function addMonths(o, n) { var t = o.y * 12 + (o.m - 1) + n, y = Math.floor(t / 12), m = t % 12 + 1; return { y: y, m: m, d: Math.min(o.d, dim(y, m)) }; }
+  function fromUtc(ms) { var x = new Date(ms); return { y: x.getUTCFullYear(), m: x.getUTCMonth() + 1, d: x.getUTCDate() }; }
+  var days = function (a, b) { return Math.round((utc(b) - utc(a)) / 864e5); };
+  var ymdTxt = function (p) { return T.bn(p.y) + ' বছর ' + T.bn(p.m) + ' মাস ' + T.bn(p.d) + ' দিন'; };
+  var big = function (n) { return T.bn(Math.round(n).toLocaleString('en-US')); };
+  window.timeCalc = { parse: parse, ymd: ymd, addMonths: addMonths, utc: utc, fromUtc: fromUtc };
+  var n0 = new Date(), TODAY = { y: n0.getFullYear(), m: n0.getMonth() + 1, d: n0.getDate() };
+
+  /* values stay on the phone */
+  var KEY = 'time.v1', S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var v = function (k, d) { return S[k] == null ? d : S[k]; };
+  var app = T.$('app');
+  function fld(key, label, type, c, extra, def) {
+    type = type || 'date';
+    var val = v(key, def != null ? def : (type === 'date' ? iso(TODAY) : ''));
+    return '<label class="fld" style="--c:' + c + ';--c1:' + c + '12;--c2:' + c + '66"><span>' + label + '</span><input type="' + type + '" data-k="' + key + '" value="' + T.esc(val) + '"' + (extra || '') + '></label>';
+  }
+
+  /* ================= views ================= */
+  var V = [
+    { id: 'custody', i: '⛓', g: ['#7c3aed', '#db2777'], t: 'হাজতবাস ক্যালকুলেটর', s: 'গ্রেফতার থেকে জামিন আবেদন পর্যন্ত কত দিন' },
+    { id: 'diff', i: '↔', g: ['#0ea5e9', '#2563eb'], t: 'দুই তারিখের ব্যবধান', s: 'কত দিন, মাস, বছর' },
+    { id: 'add', i: '±', g: ['#16a34a', '#0d9488'], t: 'তারিখ যোগ / বিয়োগ', s: 'তামাদি বা মেয়াদের শেষ দিন' },
+    { id: 'age', i: '🎂', g: ['#ec4899', '#f59e0b'], t: 'বয়স ক্যালকুলেটর', s: 'বয়স ও পরের জন্মদিন' }
+  ];
+  var byId = {}; V.forEach(function (x) { byId[x.id] = x; });
+  var cur = 'custody';
+
+  var RENDER = {
+    custody: function () {
+      var n = Math.max(1, +v('cN', 1)), h = '';
+      for (var i = 0; i < n; i++) {
+        var c = ['#7c3aed', '#0ea5e9', '#16a34a', '#ea580c', '#db2777'][i % 5];
+        h += '<div class="period" style="--c:' + c + '"><div class="ph"><b>' + (n > 1 ? T.bn(i + 1) + ' নম্বর হাজতবাস' : 'হাজতবাসের সময়') + '</b><span class="d" data-pd="' + i + '"></span>' + (n > 1 ? '<button class="x" data-del="' + i + '" aria-label="মুছুন">✕</button>' : '') + '</div>'
+          + '<div class="two">' + fld('c' + i + 'a', 'গ্রেফতারের তারিখ', 'date', c) + fld('c' + i + 'b', i === n - 1 ? 'জামিন চাওয়ার তারিখ' : 'মুক্তির তারিখ', 'date', c) + '</div></div>';
+      }
+      return h + '<button class="add" data-act="addp">+ আরেকবারের হাজতবাস যোগ করুন (জামিনের পর আবার গ্রেফতার হলে)</button>'
+        + '<label class="chk"><input type="checkbox" data-k="cIncl"' + (v('cIncl', '1') === '1' ? ' checked' : '') + '> গ্রেফতারের দিন ও শেষ দিন — দুই দিনই গণনায় ধরুন</label>';
+    },
+    diff: function () { return '<div class="two">' + fld('d1', 'শুরুর তারিখ', 'date', '#0ea5e9') + fld('d2', 'শেষ তারিখ', 'date', '#2563eb') + '</div><label class="chk"><input type="checkbox" data-k="incl"' + (v('incl', '') === '1' ? ' checked' : '') + '> উভয় দিন গণনায় ধরুন (শেষ দিনসহ)</label>'; },
+    add: function () {
+      return fld('a0', 'মূল তারিখ', 'date', '#16a34a') + '<div class="two" style="grid-template-columns:1fr 1fr 1fr">' + fld('ay', 'বছর', 'text', '#0d9488', ' inputmode="numeric" placeholder="০"') + fld('am', 'মাস', 'text', '#0d9488', ' inputmode="numeric" placeholder="০"') + fld('ad', 'দিন', 'text', '#0d9488', ' inputmode="numeric" placeholder="০"') + '</div>'
+        + '<div class="two"><label class="fld" style="--c:#16a34a"><span>কী করবেন</span><select data-k="aop"><option value="1"' + (v('aop', '1') === '1' ? ' selected' : '') + '>যোগ করুন (+)</option><option value="-1"' + (v('aop', '1') === '-1' ? ' selected' : '') + '>বিয়োগ করুন (−)</option></select></label>'
+        + '<label class="fld" style="--c:#16a34a"><span>প্রথম দিন</span><select data-k="afirst"><option value="0"' + (v('afirst', '0') === '0' ? ' selected' : '') + '>বাদ দিয়ে (তামাদির নিয়ম)</option><option value="1"' + (v('afirst', '0') === '1' ? ' selected' : '') + '>ধরে গণনা</option></select></label></div>';
+    },
+    age: function () { return '<div class="two">' + fld('b0', 'জন্ম তারিখ', 'date', '#ec4899', '', '') + fld('b1', 'যে তারিখে বয়স দেখবেন', 'date', '#f59e0b') + '</div>'; }
+  };
+  var CALC = {
+    custody: function () {
+      var n = Math.max(1, +v('cN', 1)), incl = v('cIncl', '1') === '1', tot = 0, bad = 0, first = null, last = null;
+      for (var i = 0; i < n; i++) {
+        var a = parse(v('c' + i + 'a', iso(TODAY))), b = parse(v('c' + i + 'b', iso(TODAY))), el = document.querySelector('[data-pd="' + i + '"]');
+        if (!a || !b || utc(b) < utc(a)) { bad++; if (el) el.textContent = a && b ? 'তারিখ উল্টো' : ''; continue; }
+        var d = days(a, b) + (incl ? 1 : 0); tot += d; if (el) el.textContent = T.bn(d) + ' দিন';
+        if (!first || utc(a) < utc(first)) first = a;
+        if (!last || utc(b) > utc(last)) last = b;
+      }
+      if (!tot) return '<div class="note">গ্রেফতারের তারিখ ও জামিন চাওয়ার তারিখ দিন।' + (bad ? ' (শেষ তারিখ শুরুর আগে হতে পারে না।)' : '') + '</div>';
+      var p;
+      if (n === 1) p = ymd(first, incl ? fromUtc(utc(last) + 864e5) : last);
+      else { p = { y: Math.floor(tot / 365) }; var rem = tot - p.y * 365; p.m = Math.floor(rem / 30); p.d = rem - p.m * 30; }
+      var MS = [7, 15, 30, 60, 90, 120, 180, 365], maxM = MS.filter(function (x) { return x >= tot; })[0] || tot;
+      return '<div class="hero" style="--h1:#7c3aed;--h2:#db2777"><div class="l">মোট হাজতবাস</div><div class="n">' + T.bn(tot) + ' <span>দিন</span></div><div class="s">' + (n === 1 ? ymdTxt(p) : 'প্রায় ' + ymdTxt(p) + ' (৩০ দিনে মাস, ৩৬৫ দিনে বছর ধরে)') + '</div></div>'
+        + '<div class="ymd" style="--c:#7c3aed"><div><b>' + T.bn(p.y) + '</b><small>বছর</small></div><div><b>' + T.bn(p.m) + '</b><small>মাস</small></div><div><b>' + T.bn(p.d) + '</b><small>দিন</small></div></div>'
+        + '<div class="stats"><div><small>সপ্তাহ</small><b>' + T.f(tot / 7, 1) + '</b></div><div><small>ঘণ্টা (প্রায়)</small><b>' + big(tot * 24) + '</b></div>'
+        + '<div><small>প্রথম গ্রেফতার</small><b>' + fmt(first) + '</b></div><div><small>শেষ তারিখ</small><b>' + fmt(last) + '</b></div></div>'
+        + '<div class="note"><b>কত দিন পার হলো</b><div class="bar"><i style="width:' + Math.min(100, tot / maxM * 100).toFixed(1) + '%"></i></div><div class="ms">' + MS.map(function (x) { return '<span class="' + (tot >= x ? 'hit' : '') + '">' + T.bn(x) + ' দিন</span>'; }).join('') + '</div></div>'
+        + '<div class="note">' + (incl ? 'গ্রেফতারের দিন ও শেষ দিন — দুই দিনই গণনায় ধরা হয়েছে।' : 'গ্রেফতারের দিন বাদ দিয়ে গণনা করা হয়েছে।') + (n > 1 ? ' একাধিকবারের হাজতবাস যোগ করে মোট দেখানো হয়েছে।' : '') + ' সাজা হলে হাজতবাসের সময় সাজা থেকে বাদ যায় (ফৌজদারী কার্যবিধি, ধারা ৩৫ক) — আদেশ ও নথির সঙ্গে মিলিয়ে নিন।' + (bad ? '<br><b style="color:var(--bad)">' + T.bn(bad) + 'টি সময়ের তারিখ ঠিক নেই — হিসাবে ধরা হয়নি।</b>' : '') + '</div>';
+    },
+    diff: function () {
+      var a = parse(v('d1', iso(TODAY))), b = parse(v('d2', iso(TODAY)));
+      if (!a || !b) return '<div class="note">দুটি তারিখ বেছে নিন।</div>';
+      var neg = utc(b) < utc(a); if (neg) { var t = a; a = b; b = t; }
+      var d = days(a, b) + (v('incl', '') === '1' ? 1 : 0), p = ymd(a, b);
+      return '<div class="hero" style="--h1:#2563eb;--h2:#0ea5e9"><div class="l">ব্যবধান</div><div class="n">' + T.bn(d) + ' <span>দিন</span></div><div class="s">' + ymdTxt(p) + '</div></div>'
+        + '<div class="stats"><div><small>সপ্তাহ</small><b>' + T.f(d / 7, 1) + '</b></div><div><small>মাস (প্রায়)</small><b>' + T.f(d / 30.4375, 1) + '</b></div><div><small>শুরু</small><b>' + fmt(a) + '</b></div><div><small>শেষ</small><b>' + fmt(b) + '</b></div></div>'
+        + (neg ? '<div class="note">শেষ তারিখটি শুরুর আগে ছিল, তাই উল্টে নেওয়া হয়েছে।</div>' : '');
+    },
+    add: function () {
+      var o = parse(v('a0', iso(TODAY)));
+      if (!o) return '<div class="note">মূল তারিখ বেছে নিন।</div>';
+      var s = +v('aop', '1'), y = T.num(v('ay', '')) || 0, m = T.num(v('am', '')) || 0, d = T.num(v('ad', '')) || 0;
+      var res = addMonths(o, s * (y * 12 + m)), ms = utc(res) + s * d * 864e5;
+      /* "first day excluded" is how limitation counts: day 1 is the day after the starting day */
+      if (v('afirst', '0') === '1') ms -= s * 864e5;
+      var out = fromUtc(ms), closed = wd(out) === 5 || wd(out) === 6;
+      return '<div class="hero" style="--h1:#0d9488;--h2:#16a34a"><div class="l">ফলাফলের তারিখ</div><div class="n" style="font-size:27px">' + fmt(out) + '</div><div class="s">' + (s > 0 ? 'যোগ' : 'বিয়োগ') + ': ' + T.bn(y) + ' বছর ' + T.bn(m) + ' মাস ' + T.bn(d) + ' দিন</div></div>'
+        + '<div class="note"' + (closed ? ' style="border-color:var(--bad)"' : '') + '>' + (closed ? '<b style="color:var(--bad)">এই দিন আদালত বন্ধ (সাপ্তাহিক ছুটি)।</b> ' : '') + 'আদালত বন্ধ থাকলে (শুক্র, শনি ও সরকারি ছুটি) শেষ দিনের পরবর্তী খোলা দিনে দাখিল করা যায় (তামাদি আইন, ধারা ৪)। সরকারি ছুটির তালিকা মিলিয়ে নিন।</div>';
+    },
+    age: function () {
+      var a = parse(v('b0', '')), b = parse(v('b1', iso(TODAY))) || TODAY;
+      if (!a) return '<div class="note">জন্ম তারিখ বেছে নিন — বয়স কত বছর-মাস-দিন, মোট কত দিন আর পরের জন্মদিন কবে, সব দেখাবে।</div>';
+      if (utc(b) < utc(a)) return '<div class="note">জন্ম তারিখ পরবর্তী তারিখের আগে হতে হবে।</div>';
+      var p = ymd(a, b), d = days(a, b), maj = addMonths(a, 18 * 12);
+      // next birthday (29 Feb → 28 Feb in non-leap years)
+      var ny = b.y, nb = { y: ny, m: a.m, d: Math.min(a.d, dim(ny, a.m)) };
+      if (utc(nb) < utc(b)) { ny++; nb = { y: ny, m: a.m, d: Math.min(a.d, dim(ny, a.m)) }; }
+      var left = days(b, nb), lp = ymd(b, nb), prevB = { y: ny - 1, m: a.m, d: Math.min(a.d, dim(ny - 1, a.m)) }, span = days(prevB, nb) || 365, pct = left === 0 ? 100 : (1 - left / span) * 100;
+      var R = 40, C = 2 * Math.PI * R;
+      var ring = '<div class="ring"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="rgba(236,72,153,.18)" stroke-width="9"/><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="#db2777" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><div class="c"><div><b>' + T.bn(left) + '</b><br><small>দিন বাকি</small></div></div></div>';
+      return '<div class="hero" style="--h1:#db2777;--h2:#f59e0b"><div class="l">বয়স</div><div class="n">' + T.bn(p.y) + ' <span>বছর</span></div><div class="s">' + ymdTxt(p) + ' · জন্ম ' + WD[wd(a)] + '</div></div>'
+        + (left === 0 ? '<div class="today">🎉 শুভ জন্মদিন! আজ ' + T.bn(p.y) + ' বছর পূর্ণ হলো 🎂</div>' : '')
+        + '<div class="ymd" style="--c:#db2777"><div><b>' + T.bn(p.y) + '</b><small>বছর</small></div><div><b>' + T.bn(p.m) + '</b><small>মাস</small></div><div><b>' + T.bn(p.d) + '</b><small>দিন</small></div></div>'
+        + '<div class="bday">' + ring + '<div><h3>🎂 পরের জন্মদিন</h3><p><b>' + fmt(nb) + '</b><br>' + (left === 0 ? '<b>আজই!</b>' : 'আর <b>' + (lp.m ? T.bn(lp.m) + ' মাস ' : '') + T.bn(lp.d) + ' দিন</b> বাকি (মোট ' + T.bn(left) + ' দিন)') + '<br>তখন বয়স হবে <b>' + T.bn(ny - a.y) + ' বছর</b></p></div></div>'
+        + '<div class="stats"><div><small>মোট মাস</small><b>' + T.bn(p.y * 12 + p.m) + '</b></div><div><small>মোট সপ্তাহ</small><b>' + big(Math.floor(d / 7)) + '</b></div><div><small>মোট দিন</small><b>' + big(d) + '</b></div><div><small>মোট ঘণ্টা (প্রায়)</small><b>' + big(d * 24) + '</b></div></div>'
+        + '<div class="note">সাবালক হওয়ার তারিখ (১৮ বছর): <b>' + fmt(maj) + '</b> — ' + (utc(b) >= utc(maj) ? '<b style="color:var(--ok)">সাবালক</b>' : '<b style="color:var(--bad)">নাবালক</b> (আর ' + T.bn(days(b, maj)) + ' দিন)') + '<br>সাবালকত্ব আইন, ১৮৭৫ অনুযায়ী ১৮ বছর পূর্ণ হলে সাবালক।</div>';
+    }
+  };
+
+  function open(id) {
+    if (!byId[id]) id = 'custody'; cur = id; var x = byId[id];
+    app.innerHTML = '<div class="vt"><span class="i" style="background:linear-gradient(135deg,' + x.g[0] + ',' + x.g[1] + ')">' + x.i + '</span><div><b>' + x.t + '</b><small>' + x.s + '</small></div></div>'
+      + '<div class="card">' + RENDER[id]() + '</div><div id="res"></div>';
+    refresh(); menu(false); window.scrollTo(0, 0);
+    T.$('menu').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.go === id); });
+  }
+  function refresh() { T.$('res').innerHTML = CALC[cur](); }
+  function route() { open((location.hash || '').slice(1) || 'custody'); }
+
+  /* ☰ menu at the top right with every option of the time calculator */
+  T.$('menu').innerHTML = '<div class="mh">সময় ক্যালকুলেটরের সব অপশন</div>' + V.map(function (x) { return '<button data-go="' + x.id + '"><span class="i" style="background:linear-gradient(135deg,' + x.g[0] + ',' + x.g[1] + ')">' + x.i + '</span><span>' + x.t + '<small>' + x.s + '</small></span></button>'; }).join('');
+  var hd = document.querySelector('header.top'), mb = document.createElement('button');
+  mb.className = 'mnb'; mb.setAttribute('aria-label', 'মেনু'); mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  hd.appendChild(mb);
+  function menu(o) { T.$('menu').classList.toggle('open', o); T.$('scrim').classList.toggle('open', o); if (o) T.$('menu').style.top = (hd.offsetHeight + 6) + 'px'; }
+  mb.addEventListener('click', function () { menu(!T.$('menu').classList.contains('open')); });
+  T.$('scrim').addEventListener('click', function () { menu(false); });
+  T.$('menu').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (('#' + b.dataset.go) === location.hash) open(b.dataset.go); else location.hash = b.dataset.go; });
+
+  function put(e) { var k = e.target.dataset && e.target.dataset.k; if (!k) return; S[k] = e.target.type === 'checkbox' ? (e.target.checked ? '1' : '0') : e.target.value; save(); refresh(); }
+  app.addEventListener('input', put); app.addEventListener('change', put);
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'addp') { var n = Math.max(1, +v('cN', 1)); S['c' + n + 'a'] = v('c' + (n - 1) + 'b', iso(TODAY)); S.cN = n + 1; save(); open('custody'); }
+    if (b.dataset.del != null) {
+      var d = +b.dataset.del, N = Math.max(1, +v('cN', 1));
+      for (var j = d; j < N - 1; j++) { S['c' + j + 'a'] = S['c' + (j + 1) + 'a']; S['c' + j + 'b'] = S['c' + (j + 1) + 'b']; }
+      delete S['c' + (N - 1) + 'a']; delete S['c' + (N - 1) + 'b']; S.cN = N - 1; save(); open('custody');
+    }
+  });
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script></body></html>

@@ -23,6 +23,7 @@ jobs:
           node tests/core.test.js
           node tests/divide.test.js
           node tests/engines2.test.js
+          node tests/hindu.test.js
 
       - uses: actions/setup-java@v4
         with:

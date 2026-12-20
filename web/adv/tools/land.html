@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ভূমি জরিপ ক্যালকুলেটর</title><link rel="stylesheet" href="tool.css"><script src="tool.js"></script>
+<style>
+.wrap{padding:12px 10px}
+/* ---------- home grid ---------- */
+.grp{margin:4px 2px 10px;font-size:13px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:8px}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.lc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:16px 10px 14px;box-shadow:var(--shadow);min-height:150px;transition:transform .12s}
+.lc:active{transform:scale(.97)}
+.lc::before{content:"";position:absolute;right:-30px;top:-30px;width:96px;height:96px;border-radius:50%;background:var(--g1);opacity:.12}
+.lc .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(140deg,var(--g1),var(--g2));box-shadow:0 8px 16px -8px var(--g1);color:#fff}
+.lc .ic svg{width:38px;height:38px}
+.lc b{display:block;font-size:14.5px;line-height:1.3;font-weight:800;color:var(--ink)}
+.lc small{display:block;font-size:11.5px;line-height:1.35;color:var(--sub);margin-top:3px}
+.lnote{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:12px 14px;font-size:12.5px;color:var(--sub);line-height:1.6}
+
+/* ---------- calculator view ---------- */
+.vh{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
+.vh .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,var(--g1),var(--g2));color:#fff;flex:none}
+.vh .ic svg{width:25px;height:25px}
+.vh b{display:block;font-size:15.5px;font-weight:800;line-height:1.25}
+.vh small{display:block;font-size:12px;color:var(--sub);line-height:1.35}
+.scale{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(255,154,0,.14),var(--panel));border:1.5px solid rgba(255,154,0,.55);border-radius:14px;padding:6px 8px 6px 12px;margin-bottom:10px}
+.scale span{font-size:12.5px;font-weight:800;color:var(--ink);flex:none;line-height:1.25}
+.scale select{flex:1;min-width:0;border:1.5px solid rgba(255,154,0,.6)!important;background:var(--panel)!important;border-radius:10px!important;padding:8px 8px!important;font-size:13.5px!important;font-weight:700}
+.figc{position:sticky;top:64px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px 8px 4px;box-shadow:0 8px 22px -14px rgba(15,23,42,.45);margin-bottom:10px}
+.fig-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
+.fig-cap{font-size:11px;font-weight:700;color:var(--faint);display:flex;align-items:center;gap:6px;line-height:1.2}
+.fig-cap i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2);flex:none}
+.fig-area{font-size:15px;font-weight:800;color:var(--brand);white-space:nowrap}
+.fig svg{display:block;width:100%;height:auto;max-height:30vh;user-select:none;-webkit-user-select:none}
+.fig text{font-size:12.5px;font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round;fill:var(--ink);pointer-events:none}
+.fig text.v{font-size:13.5px;font-weight:800}
+.fig [data-h]{cursor:grab;touch-action:none}
+.fig .hd{fill:#fff;stroke-width:3.5}
+.card{padding:12px 10px}
+.ttl{font-size:14px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.ttl::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--brand)}
+
+/* one side in one short row: name on the left, feet + inch boxes on the right; rows are stacked */
+.sf{--c:#0d9488;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,33%) minmax(0,27%);align-items:center;gap:6px;border:1.5px solid var(--c2);border-left:6px solid var(--c);background:var(--c1);border-radius:13px;padding:5px 6px 5px 8px;margin-bottom:7px;transition:box-shadow .15s}
+.sf.one{grid-template-columns:minmax(0,1fr) minmax(0,60%)}
+.sf.wide{display:block;padding:7px 8px 8px}
+.sf:focus-within{box-shadow:0 0 0 3px var(--c3)}
+.sf-n{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.sf-b{min-width:26px;height:21px;padding:0 6px;border-radius:7px;background:var(--c);color:#fff;font-size:12px;font-weight:800;display:inline-grid;place-items:center;white-space:nowrap}
+.sf-l{font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.2;max-width:100%}
+.sf.wide .sf-n{flex-direction:row;align-items:center;gap:7px;margin-bottom:6px}
+.sf label{display:flex;align-items:center;background:var(--panel);border:1.5px solid var(--c2);border-radius:10px;padding-right:6px;min-width:0;margin:0}
+.sf label:focus-within{border-color:var(--c)}
+.sf input,.sf select{border:0!important;background:transparent!important;padding:8px 6px!important;font-size:16px!important;font-weight:700;min-width:0;width:100%;flex:1;border-radius:0!important}
+.sf select{font-size:13.5px!important}
+.sf i{font-style:normal;font-size:11px;font-weight:800;color:var(--c);flex:none}
+.sf textarea{width:100%;border:1.5px solid var(--c2);background:var(--panel);border-radius:10px;padding:8px;font-size:16px;font-weight:600;outline:none}
+.sf textarea:focus{border-color:var(--c)}
+
+/* segmented choice */
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-bottom:10px}
+.seg button{border:2px solid var(--line);background:var(--panel2);border-radius:11px;padding:7px 4px;font-weight:800;font-size:13px;color:var(--sub)}
+.seg button.on{border-color:var(--c,var(--brand));background:var(--c,var(--brand));color:#fff;box-shadow:0 6px 14px -8px var(--c,var(--brand))}
+.seg.sm{margin-bottom:7px}.seg.sm button{padding:5px 4px;font-size:12px}
+
+/* triangle / share boxes */
+.box{border:1px solid var(--line);border-radius:16px;padding:8px 8px 1px;margin-bottom:10px;background:var(--panel2)}
+.box-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.box-h b{font-size:13.5px;font-weight:800;flex:1}
+.box-h .ar{font-size:12px;font-weight:800;color:var(--brand)}
+.box.bad{border-color:var(--bad)}
+.box.bad .ar{color:var(--bad)}
+.sg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sg button{border:0;background:var(--panel);padding:5px 10px;font-size:12.5px;font-weight:800;color:var(--sub)}
+.sg button.on{background:var(--brand);color:#fff}
+.sg button.on.minus{background:var(--bad)}
+.x{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--bad);font-weight:800;flex:none}
+.add{width:100%;border:2px dashed var(--brand);background:transparent;color:var(--brand);border-radius:14px;padding:10px;font-weight:800;font-size:14px;margin-bottom:10px}
+.lnk{border:0;background:none;color:var(--sub);font-size:12.5px;font-weight:700;text-decoration:underline;padding:4px 2px}
+.calc-ar{font-size:12.5px;font-weight:800;color:var(--brand);padding:0 2px 7px}
+
+/* result */
+.rc{background:linear-gradient(160deg,rgba(20,184,166,.13),var(--panel) 55%);border:1.5px solid var(--brand);border-radius:18px;padding:12px;box-shadow:var(--shadow);margin-bottom:12px}
+.rc .lab{font-size:12px;font-weight:700;color:var(--sub)}
+.rc .big{font-size:29px;font-weight:800;color:var(--brand);line-height:1.15}
+.rc .big span{font-size:16px}
+.rc .sub{font-size:13px;color:var(--sub);margin-top:2px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.chip small{display:block;font-size:11px;color:var(--faint);font-weight:700}
+.chip b{font-size:15px;font-weight:800}
+.kc{margin-top:9px;font-size:13px;font-weight:700;color:var(--ink);background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:8px 10px}
+.steps{font-size:13px;color:var(--sub);margin-top:9px;line-height:1.75;background:var(--panel);border-radius:12px;padding:8px 10px;border:1px solid var(--line)}
+.steps b{color:var(--ink)}
+.empty{font-size:13.5px;color:var(--faint);text-align:center;padding:10px 6px}
+.peg{border-left:6px solid var(--c);background:var(--panel);border-radius:14px;padding:9px 11px;margin-top:9px;font-size:13.5px;line-height:1.65;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.peg .pn{font-weight:800;color:var(--c)}
+.mt{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+.mt td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.mt td:last-child{text-align:right;font-weight:800}
+.mt tr.cmp td:last-child{color:#d97706}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--sub);margin:4px 4px 2px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.wn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:9px 11px;font-size:13px;margin-top:9px;line-height:1.5}
+.sub2{font-size:11.5px;font-weight:800;color:var(--sub);margin:2px 2px 4px}
+.dragnote{background:var(--c1);border:1.5px dashed var(--c2);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.55;margin-bottom:7px}
+.dims{font-size:12.5px;line-height:1.6}
+.dims .dm-a{font-weight:700;margin-bottom:3px}
+.dims .dm-g{display:flex;flex-wrap:wrap;gap:4px 6px;margin-bottom:4px}
+.dims .dm-g span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1px 7px}
+.dims .dm-g span.dg{border-style:dashed}
+.dims .dm-p{display:flex;flex-direction:column;color:var(--sub);font-size:12px}
+.box .dims{padding:0 2px 8px}
+.divider{display:flex;align-items:center;gap:8px;margin:12px 2px 9px;font-size:12.5px;font-weight:800;color:var(--sub)}
+.divider::before,.divider::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.rst{margin-left:auto;border:1.5px solid rgba(220,38,38,.45);background:rgba(220,38,38,.07);color:#dc2626;border-radius:11px;padding:7px 11px;font-weight:800;font-size:13px;flex:none}
+.rst.sure{background:#dc2626;color:#fff}
+.ok2{color:var(--ok);font-weight:700}.bad2{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function () {
+  T.top('ভূমি জরিপ ক্যালকুলেটর');
+  var app = T.$('app');
+
+  /* ============ storage (values stay after closing the app) ============ */
+  var KEY = 'land.v2', S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  Object.keys(S).forEach(function (k) { // older format: [feet, inch] / [name, amount, unit]
+    var v = S[k]; if (!Array.isArray(v)) return;
+    if (v.length === 2) { S[k + '|f'] = v[0]; S[k + '|i'] = v[1]; }
+    if (v.length === 3) { S[k + 'n'] = v[0]; S[k + 'q'] = v[1]; S[k + 'u'] = v[2]; }
+    delete S[k];
+  });
+  var saveT = 0;
+  function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); }
+  var num = function (k) { return T.num(S[k] == null ? '' : S[k]); };
+  var pos = function (x) { return x > 0; };
+
+  /* ============ measuring scale: feet + inch (3-30 / foot scale) or chain + link (Gunter / gunia / link scale) ============ */
+  var LINK = 0.66; // 1 link = 0.66 ft, 1 chain = 100 links = 66 ft
+  var LK = function () { return S.scale === 'lk'; };
+  var U1 = function () { return LK() ? ['c', 'চেইন'] : ['f', 'ফুট']; }, U2 = function () { return LK() ? ['l', 'লিংক'] : ['i', 'ইঞ্চি']; };
+  /* a length in feet from its two boxes; NaN while both are empty */
+  function L(id) {
+    var a = num(id + '|' + U1()[0]), b = num(id + '|' + U2()[0]);
+    if (!isFinite(a) && !isFinite(b)) return NaN;
+    a = isFinite(a) ? a : 0; b = isFinite(b) ? b : 0;
+    return LK() ? (a * 100 + b) * LINK : a + b / 12;
+  }
+  /* write a length (feet) into its boxes — used when a point is dragged on the drawing */
+  function setL(id, ft) {
+    ft = Math.max(0, ft);
+    if (LK()) { var lk = Math.round(ft / LINK), ch = Math.floor(lk / 100); S[id + '|c'] = ch ? T.bn(ch) : ''; S[id + '|l'] = T.bn(lk - ch * 100); }
+    else { var inch = Math.round(ft * 12), f = Math.floor(inch / 12); S[id + '|f'] = T.bn(f); S[id + '|i'] = inch % 12 ? T.bn(inch % 12) : ''; }
+  }
+  var hasL = function (id) { return isFinite(L(id)); };
+  /* a length for display, in the chosen scale */
+  function len(x) {
+    if (!isFinite(x)) return '—';
+    var neg = x < 0; x = Math.abs(x);
+    if (LK()) {
+      var lk = Math.round(x / LINK * 10) / 10, ch = Math.floor(lk / 100 + 1e-9), r = Math.round((lk - ch * 100) * 10) / 10;
+      return (neg ? '-' : '') + (ch ? T.bn(ch) + ' চেইন' : '') + (r || !ch ? (ch ? ' ' : '') + T.f(r, 1) + ' লিংক' : '');
+    }
+    var ft = Math.floor(x + 1e-9), inch = Math.round((x - ft) * 12 * 10) / 10;
+    if (inch >= 12) { ft += 1; inch = 0; }
+    return (neg ? '-' : '') + T.bn(ft) + ' ফুট' + (inch ? ' ' + T.f(inch, 1) + ' ইঞ্চি' : '');
+  }
+
+  /* ============ units & formatting ============ */
+  var SQM = 10.7639104167;
+  var LEN = [['ফুট', 1], ['হাত', 1.5], ['গজ', 3], ['মিটার', 3.280839895], ['লিংক', 0.66], ['চেইন', 66]];
+  function areaUnits() {
+    var bg = +(S.bigha || 14400);
+    return [['শতাংশ (শতক)', 435.6, 4], ['একর', 43560, 5], ['বিঘা', bg, 4], ['কাঠা', 720, 4], ['ছটাক', 45, 3], ['বর্গফুট', 1, 2], ['বর্গহাত', 2.25, 2], ['বর্গগজ', 9, 3], ['বর্গমিটার', SQM, 3], ['হেক্টর', 10000 * SQM, 5], ['অযুতাংশ', 4.356, 2], ['বর্গ চেইন', 4356, 4], ['বর্গ লিংক', 0.4356, 1]];
+  }
+  var deg = function (r) { return r * 180 / Math.PI; }, rad = function (d) { return d * Math.PI / 180; };
+  function dms(d) { if (!isFinite(d)) return '—'; var D = Math.floor(d + 1e-9), m = Math.round((d - D) * 60); if (m === 60) { D += 1; m = 0; } return T.bn(D) + '°' + (m ? ' ' + T.bn(m) + '′' : ''); }
+  var shotok = function (sq) { return T.f(sq / 435.6, 4) + ' শতাংশ'; };
+  var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+  var dist = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+
+  /* the big result block: শতাংশ first, then the other units as chips */
+  function areaBlock(sq, label) {
+    var u = areaUnits(), pick = LK() ? [3, 4, 5, 10, 12, 11, 1, 2] : [3, 4, 5, 10, 1, 2, 8, 7];
+    var k = Math.floor(sq / 720 + 1e-9), rest = sq - k * 720, ch = Math.floor(rest / 45 + 1e-9), sf = rest - ch * 45;
+    return '<div class="lab">' + (label || 'মোট ক্ষেত্রফল') + '</div><div class="big">' + T.f(sq / 435.6, 4) + ' <span>শতাংশ</span></div>'
+      + '<div class="chips">' + pick.map(function (i) { return '<div class="chip"><small>' + u[i][0] + '</small><b>' + T.f(sq / u[i][1], u[i][2]) + '</b></div>'; }).join('') + '</div>'
+      + '<div class="kc">= ' + T.bn(k) + ' কাঠা ' + T.bn(ch) + ' ছটাক ' + T.f(sf, 2) + ' বর্গফুট</div>';
+  }
+
+  /* ============ colours ============ */
+  var C = { teal: '#0d9488', orange: '#ea580c', violet: '#7c3aed', pink: '#db2777', blue: '#2563eb', green: '#16a34a', amber: '#d97706', red: '#dc2626', cyan: '#0891b2', slate: '#475569' };
+  var SHARE = ['#14b8a6', '#f59e0b', '#6366f1', '#ec4899', '#22c55e', '#0ea5e9', '#ef4444', '#a855f7'];
+  function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  var cvars = function (c) { return '--c:' + c + ';--c1:' + rgba(c, .08) + ';--c2:' + rgba(c, .45) + ';--c3:' + rgba(c, .22); };
+
+  /* ============ input rows ============ */
+  var esc = T.esc, val = function (k) { return esc(S[k] == null ? '' : S[k]); };
+  var nameCol = function (badge, label) { return '<div class="sf-n"><span class="sf-b">' + badge + '</span><span class="sf-l">' + label + '</span></div>'; };
+  /* one side: name, then the two boxes (feet + inch, or chain + link) — one short row */
+  function side(id, badge, label, color) {
+    var a = U1(), b = U2();
+    return '<div class="sf" style="' + cvars(color) + '">' + nameCol(badge, label)
+      + '<label><input type="text" inputmode="decimal" data-s="' + id + '|' + a[0] + '" value="' + val(id + '|' + a[0]) + '" placeholder="০" aria-label="' + esc(label) + ' — ' + a[1] + '"><i>' + a[1] + '</i></label>'
+      + '<label><input type="text" inputmode="decimal" data-s="' + id + '|' + b[0] + '" value="' + val(id + '|' + b[0]) + '" placeholder="০" aria-label="' + esc(label) + ' — ' + b[1] + '"><i>' + b[1] + '</i></label></div>';
+  }
+  /* a single number (angle, amount …) */
+  function field(key, badge, label, color, unit, ph) {
+    return '<div class="sf one" style="' + cvars(color) + '">' + nameCol(badge, label)
+      + '<label><input type="text" inputmode="decimal" data-s="' + key + '" value="' + val(key) + '" placeholder="' + (ph || '০') + '" aria-label="' + esc(label) + '"><i>' + (unit || '') + '</i></label></div>';
+  }
+  function select(key, badge, label, color, opts, def) {
+    var cur = S[key] == null ? def : S[key];
+    return '<div class="sf one" style="' + cvars(color) + '">' + nameCol(badge, label)
+      + '<label><select data-s="' + key + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>';
+  }
+  function area(key, badge, label, color, rows, ph) {
+    return '<div class="sf wide" style="' + cvars(color) + '">' + nameCol(badge, label) + '<textarea data-s="' + key + '" rows="' + rows + '" placeholder="' + ph + '">' + val(key) + '</textarea></div>';
+  }
+  function seg(key, opts, def, color, cls) {
+    var cur = S[key] == null ? def : S[key];
+    return '<div class="seg ' + (cls || '') + '" style="--c:' + (color || 'var(--brand)') + '">' + opts.map(function (o) { return '<button type="button" data-seg="' + key + '" data-v="' + o[0] + '" class="' + (String(o[0]) === String(cur) ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  }
+
+  /* ============ drawing ============ */
+  var W = 360, Hh = 220, FROZEN = null, LASTM = null;
+  /* map land coordinates (feet, y up) into the picture; while a point is being dragged the scale stays fixed */
+  function fitter(pts, w, h, pad) {
+    if (FROZEN) { LASTM = FROZEN; return FROZEN; }
+    w = w || W; h = h || Hh;
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    var s = Math.min((w - 2 * pad) / Math.max(x1 - x0, 1e-6), (h - 2 * pad) / Math.max(y1 - y0, 1e-6));
+    var ox = (w - (x1 - x0) * s) / 2, oy = (h - (y1 - y0) * s) / 2;
+    var f = function (p) { return [ox + (p[0] - x0) * s, h - (oy + (p[1] - y0) * s)]; };
+    f.inv = function (x, y) { return [(x - ox) / s + x0, (h - y - oy) / s + y0]; }; f.s = s;
+    LASTM = f; return f;
+  }
+  var pts = function (P, m) { return P.map(function (p) { var q = m(p); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); };
+  function svgOpen(h) { return '<svg viewBox="0 0 ' + W + ' ' + (h || Hh) + '" role="img" aria-label="জমির নকশা">'; }
+  function edge(a, b, m, color, text, dashed, cen) {
+    var p = m(a), q = m(b), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = mx - cen[0], dy = my - cen[1];
+    var nx = -(q[1] - p[1]), ny = q[0] - p[0], nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; if (nx * dx + ny * dy < 0) { nx = -nx; ny = -ny; }
+    var horiz = Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1]), off = horiz ? 14 : 10;
+    var tx = mx + nx * off, ty = my + ny * off + 4.5, anchor = horiz ? 'middle' : (nx > 0 ? 'start' : 'end');
+    return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="' + color + '" stroke-width="4.5" stroke-linecap="round"' + (dashed ? ' stroke-dasharray="7 6" opacity=".55"' : '') + '/>'
+      + (text ? '<text class="v" x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="' + anchor + '" style="fill:' + color + '">' + text + '</text>' : '');
+  }
+  var centre = function (P, m) { var c = [0, 0]; P.forEach(function (p) { var q = m(p); c[0] += q[0] / P.length; c[1] += q[1] / P.length; }); return c; };
+  function corners(P, names, m, cen) {
+    return P.map(function (p, i) { var q = m(p), dx = q[0] - cen[0], dy = q[1] - cen[1], d = Math.hypot(dx, dy) || 1; return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.5" fill="var(--ink)"/>' + (names ? '<text x="' + (q[0] + dx / d * 16).toFixed(1) + '" y="' + (q[1] + dy / d * 16 + 4).toFixed(1) + '" text-anchor="middle">' + names[i] + '</text>' : ''); }).join('');
+  }
+  function shapeSvg(P, sides, names, extra, fill) {
+    var m = fitter(P, W, Hh, 46), cen = centre(P, m), g = svgOpen() + '<polygon points="' + pts(P, m) + '" fill="' + (fill || 'rgba(20,184,166,.13)') + '"/>';
+    g += (extra ? extra(m, cen) : '');
+    sides.forEach(function (s) { g += edge(P[s[0]], P[s[1]], m, s[2], s[3], s[4], cen); });
+    return g + corners(P, names, m, cen) + '</svg>';
+  }
+  var lab = function (v, name) { return pos(v) ? len(v) : name + ' = ?'; };
+
+  /* ============ shared maths ============ */
+  var heron = function (a, b, c) { var s = (a + b + c) / 2, q = s * (s - a) * (s - b) * (s - c); return q <= 0 ? NaN : Math.sqrt(q); };
+  function pArea(P) { var s = 0; for (var i = 0; i < P.length; i++) { var a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
+  function clip(P, f) {
+    var out = [];
+    for (var i = 0; i < P.length; i++) {
+      var a = P[i], b = P[(i + 1) % P.length], fa = f(a), fb = f(b);
+      if (fa <= 0) out.push(a);
+      if ((fa <= 0) !== (fb <= 0)) { var t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out;
+  }
+  function quadPts(AB, BC, CD, DA, AC) {
+    var th = Math.acos((AB * AB + AC * AC - BC * BC) / (2 * AB * AC)), ph = Math.acos((AC * AC + DA * DA - CD * CD) / (2 * AC * DA));
+    return [[0, 0], [AB, 0], [AC * Math.cos(th), AC * Math.sin(th)], [DA * Math.cos(th + ph), DA * Math.sin(th + ph)]];
+  }
+  var lerp = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+  /* where on segment a→b a point falls (0…1) */
+  function proj(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1; return Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)); }
+
+  /* ============ partition engine (both partition methods) ============
+     The original plot comes only from typed measurements. Each share can start from any side and be set
+     (a) by amount — a strip parallel to that side, after earlier shares from the same side,
+     (b) by two pegs on the two sides that meet that side, or
+     (c) freely — by dragging its corner points anywhere on the drawing. */
+  var SHARE_U = [['0', 'শতাংশ', 435.6], ['1', 'অযুতাংশ', 4.356], ['2', 'কাঠা', 720], ['3', 'ছটাক', 45], ['4', 'বর্গফুট', 1], ['5', 'মোট জমির ভাগ (যেমন ১/৩)', 0]];
+  var NAMES = ['করিম', 'রহিম', 'ফাতেমা', 'আয়েশা'];
+  var ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  /* letter for the n-th share corner (A–D are the land's corners) */
+  var letter = function (n) { n += 4; return n < 26 ? ABC[n] : ABC[n % 26] + (Math.floor(n / 26)); };
+  function sharesHtml(pre, sides, pegNames) {
+    var n = Math.max(1, +S[pre + 'N'] || 1), h = '';
+    for (var i = 0; i < n; i++) {
+      var c = SHARE[i % SHARE.length], k = pre + 's' + i, mode = S[k + 'm'] || '0', sd = +(S[k + 'k'] || 0);
+      h += '<div class="box" style="border-left:6px solid ' + c + '"><div class="box-h"><b style="color:' + c + '">' + T.bn(i + 1) + ' নম্বর অংশ</b><span class="ar" data-share-ar="' + pre + i + '"></span>'
+        + (n > 1 ? '<button type="button" class="x" data-delshare="' + pre + ':' + i + '" aria-label="অংশ মুছুন">✕</button>' : '') + '</div>'
+        + '<div class="sf one" style="' + cvars(c) + '">' + nameCol('নাম', 'কার অংশ') + '<label><input type="text" data-s="' + k + 'n" value="' + val(k + 'n') + '" placeholder="যেমন ' + NAMES[i % 4] + '"></label></div>'
+        + '<div class="sub2">কোন দিক থেকে</div>' + seg(k + 'k', sides, '0', c, 'sm')
+        + '<div class="sub2">কীভাবে ঠিক করবেন</div>' + seg(k + 'm', [['0', 'পরিমাণ লিখে'], ['1', 'খুঁটি লিখে'], ['2', 'নকশায় টেনে']], '0', c, 'sm');
+      if (mode === '1') h += side(k + 'p1', 'খুঁটি ১', pegNames(sd)[0], c) + side(k + 'p2', 'খুঁটি ২', pegNames(sd)[1], c);
+      else if (mode === '2') h += '<div class="dragnote" style="' + cvars(c) + '">✋ নকশায় এই অংশের কোণের বিন্দুগুলো আঙুল দিয়ে টেনে যেকোনো দিকে সরান — ক্ষেত্রফল, বাহু ও কর্ণ সাথে সাথে বদলাবে।<br><button type="button" class="lnk" data-act="unfree:' + pre + ':' + i + '">আবার পরিমাণ থেকে শুরু করুন</button></div>';
+      if (mode !== '1') h += '<div class="sf" style="' + cvars(c) + (mode === '2' ? ';opacity:.55' : '') + '">' + nameCol('পরিমাণ', mode === '2' ? 'শুরুর পরিমাণ' : 'কতটুকু জমি') + '<label><input type="text" inputmode="decimal" data-s="' + k + 'q" value="' + val(k + 'q') + '" placeholder="০"></label>'
+        + '<label><select data-s="' + k + 'u">' + SHARE_U.map(function (u) { return '<option value="' + u[0] + '"' + (String(S[k + 'u'] || '0') === u[0] ? ' selected' : '') + '>' + u[1] + '</option>'; }).join('') + '</select></label></div>';
+      h += '<div class="dims" data-dims="' + pre + i + '"></div></div>';
+    }
+    return h + '<button type="button" class="add" data-addshare="' + pre + '">+ আরেকজনের অংশ যোগ করুন</button>';
+  }
+  function wantOf(k, total) {
+    var u = SHARE_U[+(S[k + 'u'] || 0)] || SHARE_U[0], raw = T.en(S[k + 'q'] || '').trim();
+    if (u[2] === 0) { var m = raw.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] * total : T.num(raw) * total; }
+    return T.num(raw) * u[2];
+  }
+  /* clip polygon Q by a convex polygon P (both any orientation) */
+  function clipBy(Q, P) {
+    var sg = pArea(P) >= 0 ? 1 : -1, out = Q;
+    for (var i = 0; i < P.length && out.length; i++) {
+      var a = P[i], b = P[(i + 1) % P.length];
+      out = clip(out, function (x) { return -sg * ((b[0] - a[0]) * (x[1] - a[1]) - (b[1] - a[1]) * (x[0] - a[0])); });
+    }
+    return out;
+  }
+  function shareEngine(o) {
+    var P = o.P, n = 4, total = Math.abs(pArea(P)), N = Math.max(1, +S[o.pre + 'N'] || 1), ccw = pArea(P) >= 0 ? 1 : -1;
+    var sideFns = {};
+    function sideFn(k) { // distance from side k, positive inwards
+      if (sideFns[k]) return sideFns[k];
+      var A = P[k], B = P[(k + 1) % n], ux = B[0] - A[0], uy = B[1] - A[1], ul = Math.hypot(ux, uy) || 1, nx = -uy / ul * ccw, ny = ux / ul * ccw;
+      var f = function (p) { return (p[0] - A[0]) * nx + (p[1] - A[1]) * ny; }; f.max = Math.max.apply(0, P.map(f));
+      return (sideFns[k] = f);
+    }
+    var chain = {}, out = [], letterN = 0, warn = [];
+    for (var i = 0; i < N; i++) {
+      var key = o.pre + 's' + i, mode = S[key + 'm'] || '0', k = +(S[key + 'k'] || 0), d = sideFn(k), prev = chain[k] || null;
+      var name = (S[key + 'n'] || '').trim() || (T.bn(i + 1) + ' নম্বর অংশ'), color = SHARE[i % SHARE.length];
+      var beyondPrev = function (poly, pf) { return pf ? clip(poly, function (x) { return -pf(x); }) : poly; };
+      var reg = null, raw = null, cutFn = null, want = wantOf(key, total), last = false;
+      var A = P[k], B = P[(k + 1) % n], e1a = B, e1b = P[(k + 2) % n], e2a = A, e2b = P[(k + 3) % n];
+      if (mode === '2') {
+        try { raw = JSON.parse(S[key + 'pts'] || 'null'); } catch (x) { raw = null; }
+        if (!raw || raw.length < 3) { // start from the amount (or a quarter of the land)
+          var t0 = solve(d, prev, want > 0 ? want : total / 4);
+          raw = beyondPrev(clip(P, function (x) { return d(x) - t0; }), prev);
+          S[key + 'pts'] = JSON.stringify(raw.map(function (p) { return [+p[0].toFixed(3), +p[1].toFixed(3)]; }));
+        }
+        reg = clipBy(raw, P);
+      } else {
+        if (mode === '1') {
+          var p1 = L(key + 'p1'), p2 = L(key + 'p2'), m1 = o.meas[(k + 3) % n], m2 = o.meas[(k + 1) % n];
+          if (!(pos(p1) || pos(p2))) { out.push({ i: i, key: key, name: name, color: color, empty: true }); continue; }
+          if (p1 > m1 + 0.01 || p2 > m2 + 0.01) warn.push(esc(name) + ': খুঁটির দূরত্ব বাহুর দৈর্ঘ্যের চেয়ে বেশি — বাহুর শেষ মাথায় ধরা হয়েছে।');
+          var q1 = lerp(e2a, e2b, Math.min(1, (p1 || 0) / m1)), q2 = lerp(e1a, e1b, Math.min(1, (p2 || 0) / m2)), ref = lerp(A, B, 0.5);
+          var cr = function (x) { return (q2[0] - q1[0]) * (x[1] - q1[1]) - (q2[1] - q1[1]) * (x[0] - q1[0]); }, sgn = cr(ref) > 0 ? 1 : -1;
+          cutFn = function (x) { return sgn * cr(x); };
+        } else {
+          if (!(want > 0)) { out.push({ i: i, key: key, name: name, color: color, empty: true }); continue; }
+          var rest = Math.abs(pArea(beyondPrev(P, prev)));
+          if (want >= rest - 1e-6) { last = true; cutFn = function (x) { return d(x) - d.max - 1; }; if (want > rest + 0.5) warn.push(esc(name) + ': চাওয়া পরিমাণ বাকি জমির চেয়ে বেশি — বাকি পুরোটা ধরা হয়েছে।'); }
+          else { var t = solve(d, prev, want); cutFn = function (x) { return d(x) - t; }; }
+        }
+        reg = beyondPrev(clip(P, cutFn), prev);
+        chain[k] = cutFn;
+      }
+      var ar = reg && reg.length > 2 ? Math.abs(pArea(reg)) : 0, pts0 = mode === '2' ? raw : reg;
+      var labels = pts0.map(function () { return letter(letterN++); });
+      out.push({ i: i, key: key, name: name, color: color, mode: mode, reg: reg, pts: pts0, labels: labels, area: ar, want: want, last: last, side: k });
+    }
+    function solve(d, prev, want) { var lo = 0, hi = d.max; for (var j = 0; j < 70; j++) { var mid = (lo + hi) / 2, a = Math.abs(pArea((prev ? clip(clip(P, function (x) { return d(x) - mid; }), function (x) { return -prev(x); }) : clip(P, function (x) { return d(x) - mid; })))); if (a < want) lo = mid; else hi = mid; } return (lo + hi) / 2; }
+    // overlaps
+    var real = out.filter(function (s) { return !s.empty && s.reg && s.reg.length > 2; }), used = 0;
+    real.forEach(function (s) { used += s.area; });
+    for (var a = 0; a < real.length; a++) for (var b = a + 1; b < real.length; b++) {
+      var ov = Math.abs(pArea(clipBy(real[a].reg, real[b].reg)));
+      if (ov > 0.5) warn.push(esc(real[a].name) + ' ও ' + esc(real[b].name) + '-এর অংশ ' + T.f(ov, 1) + ' বর্গফুট জায়গায় একে অপরের উপর পড়েছে।');
+    }
+    /* where a corner sits on the land's boundary */
+    function onEdge(p) {
+      for (var e = 0; e < n; e++) { var a = P[e], b = P[(e + 1) % n], t = proj(p, a, b), q = lerp(a, b, t); if (dist(p, q) < 0.05) { var near = t <= 0.5, dA = (near ? t : 1 - t) * o.meas[e], cn = QN[near ? e : (e + 1) % n]; return dA < 0.05 ? cn + ' কোণে' : o.en[e] + ' বাহুতে ' + cn + ' কোণ থেকে ' + len(dA); } }
+      return 'জমির ভেতরে';
+    }
+    function dimsHtml(s) {
+      var R = s.mode === '2' ? s.reg : s.pts, labs = s.mode === '2' ? null : s.labels;
+      if (s.mode === '2') { // labels follow the dragged points; the clipped region may differ a little
+        R = s.pts; labs = s.labels;
+      }
+      var h = '<div class="dm-a">ক্ষেত্রফল <b>' + shotok(s.area) + '</b> (' + T.f(s.area, 2) + ' বর্গফুট)</div><div class="dm-g">';
+      for (var j = 0; j < R.length; j++) h += '<span>' + labs[j] + labs[(j + 1) % R.length] + ' = <b>' + len(dist(R[j], R[(j + 1) % R.length])) + '</b></span>';
+      if (R.length === 4) h += '<span class="dg">কর্ণ ' + labs[0] + labs[2] + ' = <b>' + len(dist(R[0], R[2])) + '</b></span><span class="dg">কর্ণ ' + labs[1] + labs[3] + ' = <b>' + len(dist(R[1], R[3])) + '</b></span>';
+      h += '</div><div class="dm-p">' + R.map(function (p, j) { return '<span><b>' + labs[j] + '</b>: ' + onEdge(p) + '</span>'; }).join('') + '</div>';
+      return h;
+    }
+    var handles = [];
+    real.forEach(function (s) {
+      s.pts.forEach(function (p, j) {
+        handles.push({ p: p, c: s.color, on: function (pt) {
+          // snap onto a side of the land when close to it
+          var tol = 12 / ((FROZEN && FROZEN.s) || 1), best = null;
+          for (var e = 0; e < n; e++) { var a = P[e], b = P[(e + 1) % n], q = lerp(a, b, proj(pt, a, b)), dd = dist(pt, q); if (dd < tol && (!best || dd < best.d)) best = { q: q, d: dd }; }
+          if (best) pt = best.q;
+          var arr = s.pts.map(function (x) { return x.slice(); }); arr[j] = pt;
+          if ((S[s.key + 'm'] || '0') !== '2') STRUCT = true;
+          S[s.key + 'm'] = '2'; S[s.key + 'pts'] = JSON.stringify(arr.map(function (x) { return [+x[0].toFixed(3), +x[1].toFixed(3)]; }));
+        } });
+      });
+    });
+    return {
+      total: total, used: used, shares: out, warn: warn, handles: handles,
+      draw: function (m) {
+        var g = '';
+        real.forEach(function (s) { g += '<polygon points="' + pts(s.reg, m) + '" fill="' + s.color + '" fill-opacity=".45" stroke="' + s.color + '" stroke-width="2.5"/>'; });
+        real.forEach(function (s) {
+          if (s.mode === '2') g += '<polygon points="' + pts(s.pts, m) + '" fill="none" stroke="' + s.color + '" stroke-width="1.5" stroke-dasharray="5 4"/>';
+          var cen = centre(s.pts, m);
+          s.pts.forEach(function (p, j) { var q = m(p), dx = q[0] - cen[0], dy = q[1] - cen[1], dd = Math.hypot(dx, dy) || 1; g += '<text x="' + (q[0] - dx / dd * 15).toFixed(1) + '" y="' + (q[1] - dy / dd * 15 + 4).toFixed(1) + '" text-anchor="middle" style="fill:' + s.color + '">' + s.labels[j] + '</text>'; });
+        });
+        return g;
+      },
+      after: function () {
+        out.forEach(function (s) {
+          var el = app.querySelector('[data-share-ar="' + o.pre + s.i + '"]'), dm = app.querySelector('[data-dims="' + o.pre + s.i + '"]');
+          if (el) el.textContent = s.empty ? '' : shotok(s.area);
+          if (dm) dm.innerHTML = s.empty ? '' : dimsHtml(s);
+        });
+      },
+      result: function (label, extra) {
+        var h = areaBlock(total, label) + (extra || '');
+        if (!real.length) return h + '<div class="steps">এবার নিচে কার কতটুকু জমি, কোন দিক থেকে — লিখুন। চাইলে "নকশায় টেনে" বেছে অংশের কোণগুলো যেকোনো দিকে সরাতে পারবেন।</div>';
+        h += '<div class="ttl" style="margin-top:12px">ভাগের ফল</div>';
+        real.forEach(function (s) {
+          h += '<div class="peg" style="--c:' + s.color + '"><span class="pn">' + esc(s.name) + '</span> (' + s.labels.join('') + ') — ' + shotok(s.area) + (s.mode === '2' ? ' · নকশায় টেনে' : s.mode === '1' ? ' · খুঁটি অনুযায়ী' : ' · ' + o.en[s.side] + ' দিক থেকে') + '<div class="dims" style="margin-top:6px">' + dimsHtml(s) + '</div></div>';
+        });
+        if (total - used > 0.01) h += '<div class="peg" style="--c:#94a3b8"><span class="pn">অবশিষ্ট জমি</span> — ' + shotok(total - used) + '</div>';
+        warn.forEach(function (w) { h += '<div class="wn">' + w + '</div>'; });
+        return h;
+      }
+    };
+  }
+
+  /* ============ the calculators ============ */
+  var V = [], STRUCT = false;
+  function view(o) { V.push(o); return o; }
+  var ICON = {
+    avg1: '<path d="M4 7h16M5 17h14M4 7l1 10M20 7l-1 10" stroke-width="2.2"/>',
+    avg2: '<path d="M4 6h16M5 18h14M4 6l1 12M20 6l-1 12" stroke-width="2.2"/><path d="M4.5 12h15M12 6v12" stroke-dasharray="2 2"/>',
+    heron: '<path d="M3 19L9 5l5 14zM9 5l12 6-7 8" stroke-width="2"/>',
+    tri: '<path d="M3 19h18L9 5z" stroke-width="2.2"/><path d="M7 19a3 3 0 0 0-1.4-2.6M16.5 19a3 3 0 0 1 .8-2"/>',
+    div1: '<path d="M3 18L5 5h14l2 13z" stroke-width="2"/><path d="M4.2 11h15.6" stroke-width="2.4"/>',
+    div2: '<rect x="3" y="4" width="18" height="16" rx="1.5" stroke-width="2"/><path d="M3 10h18M3 15h18"/><path d="M12 1v3" stroke-width="2.4"/>',
+    rect: '<rect x="3" y="6" width="18" height="12" rx="1.5" stroke-width="2.2"/>',
+    tbh: '<path d="M3 19h18L14 5z" stroke-width="2.2"/><path d="M14 5v14" stroke-dasharray="2 2"/>',
+    quad: '<path d="M3 17L6 5l13 2 2 12z" stroke-width="2.2"/><path d="M3 17L19 7" stroke-dasharray="2 2"/>',
+    trap: '<path d="M7 6h10l4 12H3z" stroke-width="2.2"/>',
+    circle: '<circle cx="12" cy="12" r="8.5" stroke-width="2.2"/><path d="M12 12h8.5"/>',
+    coord: '<path d="M4 18L7 6l11 3 2 9z" stroke-width="2"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/><circle cx="7" cy="6" r="1.6" fill="currentColor"/><circle cx="18" cy="9" r="1.6" fill="currentColor"/><circle cx="20" cy="18" r="1.6" fill="currentColor"/>',
+    off: '<path d="M3 19h18" stroke-width="2.2"/><path d="M3 19V14l4.5-5 4.5 2 4.5-6 4.5 6v8"/><path d="M7.5 19V9M12 19v-8M16.5 19V5" stroke-dasharray="2 2"/>',
+    conv: '<path d="M4 8h13l-3-3M20 16H7l3 3" stroke-width="2.2"/>',
+    ellipse: '<ellipse cx="12" cy="12" rx="9.5" ry="6" stroke-width="2.2"/><path d="M2.5 12h19M12 6v12" stroke-dasharray="2 2"/>',
+    cmp: '<path d="M12 4v16M5 20h14M6 8h12M6 8l-3 6h6zM18 8l-3 6h6z" stroke-width="2"/>'
+  };
+  var icon = function (id) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICON[id] + '</svg>'; };
+  var minL = function (x) { return Math.max(0.5, x); };
+
+  /* ---------- গড় পদ্ধতি ১ ও ২ ---------- */
+  function avgView(n) {
+    var cnt = n === 1 ? 2 : 3;
+    var LN = n === 1 ? [['দৈর্ঘ্য ১', 'উপরের (উত্তর) দৈর্ঘ্য'], ['দৈর্ঘ্য ২', 'নিচের (দক্ষিণ) দৈর্ঘ্য']] : [['দৈর্ঘ্য ১', 'উপরের (উত্তর) দৈর্ঘ্য'], ['দৈর্ঘ্য ২', 'মাঝখানের দৈর্ঘ্য'], ['দৈর্ঘ্য ৩', 'নিচের (দক্ষিণ) দৈর্ঘ্য']];
+    var WN = n === 1 ? [['প্রস্থ ১', 'বাম (পশ্চিম) প্রস্থ'], ['প্রস্থ ২', 'ডান (পূর্ব) প্রস্থ']] : [['প্রস্থ ১', 'বাম (পশ্চিম) প্রস্থ'], ['প্রস্থ ২', 'মাঝখানের প্রস্থ'], ['প্রস্থ ৩', 'ডান (পূর্ব) প্রস্থ']];
+    var LC = n === 1 ? [C.teal, C.orange] : [C.teal, C.cyan, C.orange], WC = n === 1 ? [C.violet, C.pink] : [C.violet, C.blue, C.pink];
+    var lk = function (i) { return 'a' + n + 'L' + i; }, wk = function (i) { return 'a' + n + 'W' + i; };
+    return view({
+      id: 'avg' + n, g1: n === 1 ? '#0d9488' : '#0891b2', g2: n === 1 ? '#22c55e' : '#6366f1', scale: true,
+      t: 'গড় পদ্ধতি ' + (n === 1 ? '১' : '২'), s: n === 1 ? '২টি দৈর্ঘ্য ও ২টি প্রস্থ' : '৩টি দৈর্ঘ্য ও ৩টি প্রস্থ',
+      hint: n === 1 ? 'জমির বিপরীত দুই পাশের দৈর্ঘ্য ও দুই পাশের প্রস্থ দিন। ক্ষেত্রফল = গড় দৈর্ঘ্য × গড় প্রস্থ।' : 'দুই প্রান্ত ও মাঝখান থেকে মাপা তিনটি দৈর্ঘ্য ও তিনটি প্রস্থ দিন। অসমান জমিতে বেশি নির্ভুল।',
+      form: function () {
+        var h = '';
+        h += '<div class="divider" style="margin-top:2px"><span>দৈর্ঘ্য</span></div>';
+        for (var i = 0; i < cnt; i++) h += side(lk(i), LN[i][0], LN[i][1], LC[i]);
+        h += '<div class="divider"><span>প্রস্থ</span></div>';
+        for (var j = 0; j < cnt; j++) h += side(wk(j), WN[j][0], WN[j][1], WC[j]);
+        return h;
+      },
+      calc: function () {
+        var ls = [], ws = [];
+        for (var i = 0; i < cnt; i++) { ls.push(L(lk(i))); ws.push(L(wk(i))); }
+        var sl = ls.map(function (v, i) { return pos(v) ? v : [40, 42, 44][i]; }), sw = ws.map(function (v, i) { return pos(v) ? v : [30, 31, 32][i]; });
+        var top = sl[0], bot = sl[cnt - 1], wl = sw[0], wr = sw[cnt - 1], xl = (bot - top) / 2;
+        var P = [[0, 0], [bot, 0], [xl + top, wr], [xl, wl]];
+        var fig = shapeSvg(P, [
+          [3, 2, LC[0], lab(ls[0], LN[0][0]), !pos(ls[0])], [0, 1, LC[cnt - 1], lab(ls[cnt - 1], LN[cnt - 1][0]), !pos(ls[cnt - 1])],
+          [0, 3, WC[0], lab(ws[0], WN[0][0]), !pos(ws[0])], [1, 2, WC[cnt - 1], lab(ws[cnt - 1], WN[cnt - 1][0]), !pos(ws[cnt - 1])]
+        ], QN, cnt === 3 ? function (m) {
+          var a = m(lerp(P[0], P[3], 0.5)), b = m(lerp(P[1], P[2], 0.5)), c = m(lerp(P[0], P[1], 0.5)), d = m(lerp(P[3], P[2], 0.5));
+          var ln = function (p, q, col, dash) { return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="' + col + '" stroke-width="3" stroke-dasharray="' + (dash ? '7 6' : '10 5') + '"/>'; };
+          return ln(a, b, LC[1], !pos(ls[1])) + ln(c, d, WC[1], !pos(ws[1]))
+            + '<text class="v" x="' + ((a[0] + b[0]) / 2 + 40).toFixed(1) + '" y="' + ((a[1] + b[1]) / 2 - 7).toFixed(1) + '" text-anchor="middle" style="fill:' + LC[1] + '">' + lab(ls[1], LN[1][0]) + '</text>'
+            + '<text class="v" x="' + ((c[0] + d[0]) / 2 + 6).toFixed(1) + '" y="' + ((c[1] + d[1]) / 2 + 26).toFixed(1) + '" text-anchor="start" style="fill:' + WC[1] + '">' + lab(ws[1], WN[1][0]) + '</text>';
+        } : null);
+        var hs = [
+          { p: P[1], c: LC[cnt - 1], on: function (pt) { setL(lk(cnt - 1), minL(pt[0])); } },
+          { p: P[2], c: WC[cnt - 1], on: function (pt) { setL(lk(0), minL(pt[0] - P[3][0])); setL(wk(cnt - 1), minL(pt[1])); } },
+          { p: P[3], c: WC[0], on: function (pt) { setL(lk(0), minL(P[2][0] - pt[0])); setL(wk(0), minL(pt[1])); } }
+        ];
+        if (!ls.concat(ws).every(pos)) return { fig: fig, handles: hs, res: '<div class="empty">সব দৈর্ঘ্য ও প্রস্থ দিন, অথবা নকশার বিন্দু টেনে বাহু বদলান।</div>' };
+        var al = sum(ls) / cnt, aw = sum(ws) / cnt, a = al * aw;
+        return {
+          fig: fig, area: a, handles: hs,
+          res: areaBlock(a) + '<div class="steps">গড় দৈর্ঘ্য = (' + ls.map(len).join(' + ') + ') ÷ ' + T.bn(cnt) + ' = <b>' + len(al) + '</b><br>গড় প্রস্থ = (' + ws.map(len).join(' + ') + ') ÷ ' + T.bn(cnt) + ' = <b>' + len(aw) + '</b><br>'
+            + (LK() ? 'ক্ষেত্রফল = ' + T.f(al / LINK, 2) + ' × ' + T.f(aw / LINK, 2) + ' = <b>' + T.f(a / LINK / LINK, 1) + ' বর্গ লিংক</b> ÷ ১০০০ = <b>' + shotok(a) + '</b>'
+              : 'ক্ষেত্রফল = ' + T.f(al, 3) + ' × ' + T.f(aw, 3) + ' = <b>' + T.f(a, 2) + ' বর্গফুট</b> ÷ ৪৩৫.৬ = <b>' + shotok(a) + '</b>') + '</div>'
+        };
+      }
+    });
+  }
+
+  /* ---------- হেরনের সূত্র: যত খুশি ত্রিভুজ ---------- */
+  var TC = [C.teal, C.orange, C.violet];
+  view({
+    id: 'heron', g1: '#7c3aed', g2: '#db2777', keys: /^h\d|^hs\d|^heronN$/, t: 'হেরনের সূত্র', s: 'যত খুশি ত্রিভুজ, প্রতিটির ৩ বাহু', scale: true,
+    hint: 'জমিকে কয়েকটি ত্রিভুজে ভাগ করে প্রতিটির তিন বাহু দিন। কোনো ত্রিভুজ জমির বাইরে পড়লে "বাদ" চাপুন।',
+    form: function () {
+      var n = Math.max(1, +S.heronN || 2), h = '';
+      for (var i = 0; i < n; i++) {
+        var minus = S['hs' + i] === '-';
+        h += '<div class="box" data-tri="' + i + '"><div class="box-h"><b>ত্রিভুজ ' + T.bn(i + 1) + '</b><span class="ar" data-tri-ar="' + i + '"></span>'
+          + '<span class="sg"><button type="button" data-sign="' + i + ':+" class="' + (minus ? '' : 'on') + '">যোগ</button><button type="button" data-sign="' + i + ':-" class="minus ' + (minus ? 'on' : '') + '">বাদ</button></span></div>'
+          + side('h' + i + 'a', 'ক', 'প্রথম বাহু (ভূমি)', TC[0]) + side('h' + i + 'b', 'খ', 'দ্বিতীয় বাহু', TC[1]) + side('h' + i + 'c', 'গ', 'তৃতীয় বাহু', TC[2]) + '</div>';
+      }
+      return h + '<button type="button" class="add" data-act="heronAdd">+ আরেকটি ত্রিভুজ যোগ করুন</button>'
+        + (n > 1 ? '<div style="display:flex;justify-content:space-between"><button type="button" class="lnk" data-act="heronDel">শেষ ত্রিভুজ মুছুন</button><button type="button" class="lnk" data-act="heronClear">সব খালি করুন</button></div>' : '');
+    },
+    calc: function () {
+      var n = Math.max(1, +S.heronN || 2), tris = [], tot = 0, plus = 0, minus = 0, bad = 0, rows = '';
+      for (var i = 0; i < n; i++) {
+        var a = L('h' + i + 'a'), b = L('h' + i + 'b'), c = L('h' + i + 'c'), sg = S['hs' + i] === '-' ? -1 : 1, full = [a, b, c].every(pos);
+        var ar = full ? heron(a, b, c) : NaN, ok = ar > 0;
+        if (full && !ok) bad++;
+        if (ok) { tot += sg * ar; if (sg > 0) plus += ar; else minus += ar; rows += '<tr><td>ত্রিভুজ ' + T.bn(i + 1) + (sg < 0 ? ' (বাদ)' : '') + '</td><td>' + (sg < 0 ? '− ' : '') + T.f(ar, 2) + ' বর্গফুট</td></tr>'; }
+        tris.push({ s: [a, b, c], ok: ok, full: full, sg: sg, ar: ar });
+      }
+      var shapes = [], x = 0;
+      tris.forEach(function (t, i) {
+        var s = t.ok ? t.s : t.s.map(function (v, k) { return pos(v) ? v : [30, 26, 22][k]; });
+        if (!(heron(s[0], s[1], s[2]) > 0)) s = [30, 26, 22];
+        var A = s[0], B = s[1], Cc = s[2], cx = (A * A + Cc * Cc - B * B) / (2 * A), cy = Math.sqrt(Math.max(0, Cc * Cc - cx * cx));
+        var x0 = x - Math.min(0, cx), P = [[x0, 0], [x0 + A, 0], [x0 + cx, cy]];
+        shapes.push({ P: P, t: t, i: i }); x = Math.max(x0 + A, x0 + cx) + A * 0.25;
+      });
+      var all = []; shapes.forEach(function (s) { all = all.concat(s.P); });
+      var m = fitter(all, W, Hh, 34), g = svgOpen(), hs = [];
+      shapes.forEach(function (s) {
+        var col = s.t.sg < 0 || (s.t.full && !s.t.ok) ? C.red : null, cen = centre(s.P, m), P = s.P, i = s.i;
+        g += '<polygon points="' + pts(P, m) + '" fill="' + (s.t.sg < 0 ? 'rgba(220,38,38,.12)' : 'rgba(20,184,166,.13)') + '"/>';
+        [[0, 1, 0], [1, 2, 1], [2, 0, 2]].forEach(function (e) { var v = s.t.s[e[2]]; g += edge(P[e[0]], P[e[1]], m, col || TC[e[2]], shapes.length > 2 ? '' : lab(v, 'কখগ'[e[2]]), !pos(v), cen); });
+        g += '<text x="' + cen[0].toFixed(1) + '" y="' + (cen[1] + 5).toFixed(1) + '" text-anchor="middle">' + (s.t.sg < 0 ? '− ' : '') + T.bn(i + 1) + '</text>' + corners(P, [ABC[(i * 3) % 26], ABC[(i * 3 + 1) % 26], ABC[(i * 3 + 2) % 26]], m, cen);
+        hs.push({ p: P[2], c: TC[1], on: function (pt) { setL('h' + i + 'b', minL(dist(pt, P[1]))); setL('h' + i + 'c', minL(dist(pt, P[0]))); if (!hasL('h' + i + 'a')) setL('h' + i + 'a', dist(P[0], P[1])); } });
+        hs.push({ p: P[1], c: TC[0], on: function (pt) { var nb = [Math.max(P[0][0] + 0.5, pt[0]), 0]; setL('h' + i + 'a', nb[0] - P[0][0]); setL('h' + i + 'b', minL(dist(P[2], nb))); if (!hasL('h' + i + 'c')) setL('h' + i + 'c', dist(P[2], P[0])); } });
+      });
+      g += '</svg>';
+      var res;
+      if (!(plus > 0)) res = '<div class="empty">' + (bad ? 'বাহুর মাপ মিলছে না — যেকোনো দুই বাহুর যোগফল তৃতীয়টির চেয়ে বড় হতে হয়।' : 'অন্তত একটি ত্রিভুজের তিন বাহু দিন, অথবা নকশার বিন্দু টেনে বাহু বদলান।') + '</div>';
+      else if (tot <= 0) res = '<div class="empty">বাদের ক্ষেত্রফল যোগের চেয়ে বেশি — মাপ মিলিয়ে দেখুন।</div>';
+      else res = areaBlock(tot) + '<table class="mt">' + rows + '</table>'
+        + (minus ? '<div class="steps">যোগ ' + T.f(plus, 2) + ' − বাদ ' + T.f(minus, 2) + ' = <b>' + T.f(tot, 2) + ' বর্গফুট</b></div>' : '')
+        + (bad ? '<div class="wn">' + T.bn(bad) + 'টি ত্রিভুজের মাপ ঠিক নেই (লাল), হিসাবে ধরা হয়নি।</div>' : '')
+        + '<div class="steps">হেরনের সূত্র: ক্ষেত্রফল = √[s(s−ক)(s−খ)(s−গ)], যেখানে s = (ক+খ+গ) ÷ ২</div>';
+      return { fig: g, handles: hs, area: tot > 0 ? tot : NaN, res: res, after: function () {
+        tris.forEach(function (t, i) {
+          var el = app.querySelector('[data-tri-ar="' + i + '"]'), box = app.querySelector('[data-tri="' + i + '"]'); if (!el) return;
+          box.classList.toggle('bad', t.full && !t.ok);
+          el.textContent = t.ok ? (t.sg < 0 ? '− ' : '') + T.f(t.ar, 2) + ' বর্গফুট' : (t.full ? 'ত্রিভুজ হয় না' : '');
+        });
+      } };
+    }
+  });
+
+  /* ---------- কোণ ও বাহু নির্ণয় ---------- */
+  function solveTri(s, A) {
+    var ns = s.filter(isFinite).length, na = A.filter(isFinite).length, i;
+    if (ns + na < 3) return 'যেকোনো তিনটি মান দিন (কমপক্ষে একটি বাহু) — বাকিগুলো বের হবে।';
+    if (ns + na > 3) return 'শুধু তিনটি মান দিন — বাকি ঘর খালি রাখুন।';
+    if (ns === 0) return 'তিনটি কোণ দিয়ে আকার জানা যায়, মাপ নয় — অন্তত একটি বাহু দিন।';
+    for (i = 0; i < 3; i++) if (isFinite(A[i]) && !(A[i] > 0 && A[i] < Math.PI)) return 'কোণ ০° থেকে ১৮০°-এর মধ্যে হতে হবে।';
+    if (ns === 3) {
+      if (s[0] + s[1] <= s[2] || s[1] + s[2] <= s[0] || s[0] + s[2] <= s[1]) return 'এই তিন বাহুতে ত্রিভুজ হয় না — যেকোনো দুই বাহুর যোগফল তৃতীয়টির চেয়ে বড় হতে হয়।';
+      var a = s[0], b = s[1], c = s[2], Aa = Math.acos((b * b + c * c - a * a) / (2 * b * c)), Bb = Math.acos((a * a + c * c - b * b) / (2 * a * c));
+      return [{ s: s, A: [Aa, Bb, Math.PI - Aa - Bb] }];
+    }
+    if (na >= 2) {
+      var sA = A.reduce(function (x, y) { return x + (isFinite(y) ? y : 0); }, 0);
+      if (sA >= Math.PI) return 'দুই কোণের যোগফল ১৮০°-এর কম হতে হবে।';
+      var A2 = A.map(function (x) { return isFinite(x) ? x : Math.PI - sA; }), k = s.findIndex(isFinite), r = s[k] / Math.sin(A2[k]);
+      return [{ s: A2.map(function (x) { return r * Math.sin(x); }), A: A2 }];
+    }
+    var miss = s.findIndex(function (x) { return !isFinite(x); }), ang = A.findIndex(isFinite);
+    if (ang === miss) {
+      var p = s[(miss + 1) % 3], q = s[(miss + 2) % 3], s3 = s.slice(); s3[miss] = Math.sqrt(p * p + q * q - 2 * p * q * Math.cos(A[ang]));
+      return solveTri(s3, [NaN, NaN, NaN]);
+    }
+    var o = [0, 1, 2].find(function (x) { return x !== miss && x !== ang; }), sinO = s[o] * Math.sin(A[ang]) / s[ang];
+    if (sinO > 1 + 1e-12) return 'এই মাপে কোনো ত্রিভুজ হয় না — বাহু ' + 'abc'[ang] + ' খুব ছোট।';
+    sinO = Math.min(1, sinO);
+    var opts = [Math.asin(sinO)]; if (sinO < 1 - 1e-9 && A[ang] + (Math.PI - opts[0]) < Math.PI - 1e-9) opts.push(Math.PI - opts[0]);
+    var out = [];
+    opts.forEach(function (Ao) { var An = A.slice(); An[o] = Ao; An[miss] = Math.PI - A[ang] - Ao; if (!(An[miss] > 1e-9)) return; var sn = s.slice(); sn[miss] = s[ang] / Math.sin(A[ang]) * Math.sin(An[miss]); out.push({ s: sn, A: An }); });
+    return out.length ? out : 'এই মাপে কোনো ত্রিভুজ হয় না।';
+  }
+  var AC3 = [C.blue, C.green, C.amber];
+  function triFig(sol, given) {
+    var a = sol.s[0], b = sol.s[1], c = sol.s[2], P = [[0, 0], [c, 0], [b * Math.cos(sol.A[0]), b * Math.sin(sol.A[0])]];
+    var m = fitter(P, W, Hh, 46), cen = centre(P, m), q = P.map(m), g = svgOpen() + '<polygon points="' + pts(P, m) + '" fill="rgba(20,184,166,.13)"/>';
+    var st = function (k, v) { return 'abc'[k] + ' = ' + (given ? len(v) : '?'); };
+    g += edge(P[1], P[2], m, TC[0], st(0, a), given && !given[0], cen) + edge(P[2], P[0], m, TC[1], st(1, b), given && !given[1], cen) + edge(P[0], P[1], m, TC[2], st(2, c), given && !given[2], cen);
+    ['A', 'B', 'C'].forEach(function (n, i) {
+      var dx = q[i][0] - cen[0], dy = q[i][1] - cen[1], d = Math.hypot(dx, dy) || 1;
+      g += '<text x="' + (q[i][0] + dx / d * 16).toFixed(1) + '" y="' + (q[i][1] + dy / d * 16 + 4).toFixed(1) + '" text-anchor="middle">' + n + '</text>'
+        + '<text class="v" x="' + (q[i][0] - dx / d * 30).toFixed(1) + '" y="' + (q[i][1] - dy / d * 30 + 4).toFixed(1) + '" text-anchor="middle" style="fill:' + AC3[i] + '">' + (given ? dms(deg(sol.A[i])) : '∠' + n) + '</text>';
+    });
+    var setSSS = function (Bp, Cp) { setL('tc', minL(dist([0, 0], Bp))); setL('tb', minL(dist([0, 0], Cp))); setL('ta', minL(dist(Bp, Cp))); ['tA', 'tB', 'tC'].forEach(function (k) { delete S[k]; }); };
+    var hs = [{ p: P[1], c: TC[2], on: function (pt) { setSSS([Math.max(0.5, pt[0]), 0], P[2]); } }, { p: P[2], c: TC[1], on: function (pt) { setSSS(P[1], [pt[0], Math.max(0.5, pt[1])]); } }];
+    return { svg: g + '</svg>', handles: hs };
+  }
+  view({
+    id: 'tri', g1: '#2563eb', g2: '#06b6d4', t: 'কোণ ও বাহু নির্ণয়', s: 'যেকোনো ৩টি মান দিলে বাকিগুলো', scale: true,
+    hint: 'যেকোনো তিনটি মান দিন (কমপক্ষে একটি বাহু)। বাহু a হলো কোণ A-এর বিপরীত বাহু (BC), b = CA, c = AB। নকশার B বা C বিন্দু টানলে তিন বাহু বসে যাবে।',
+    form: function () {
+      return side('ta', 'a', 'বাহু a (BC)', TC[0]) + side('tb', 'b', 'বাহু b (CA)', TC[1]) + side('tc', 'c', 'বাহু c (AB)', TC[2])
+        + field('tA', '∠A', 'কোণ A', AC3[0], 'ডিগ্রি') + field('tB', '∠B', 'কোণ B', AC3[1], 'ডিগ্রি') + field('tC', '∠C', 'কোণ C', AC3[2], 'ডিগ্রি')
+        + '<button type="button" class="lnk" data-act="triClear">সব খালি করুন</button>';
+    },
+    calc: function () {
+      var s = [L('ta'), L('tb'), L('tc')].map(function (x) { return x > 0 ? x : NaN; }), A = ['tA', 'tB', 'tC'].map(function (k) { var v = num(k); return isFinite(v) ? rad(v) : NaN; });
+      var given = [0, 1, 2].map(function (i) { return isFinite(s[i]); }).concat(A.map(isFinite)), res = solveTri(s, A);
+      if (typeof res === 'string') { var f0 = triFig({ s: [40, 34, 46], A: [rad(57), rad(46), rad(77)] }, null); return { fig: f0.svg, handles: f0.handles, res: '<div class="empty">' + res + '</div>' }; }
+      var row = function (n, v, g) { return '<tr class="' + (g ? '' : 'cmp') + '"><td>' + n + '</td><td>' + v + '</td></tr>'; };
+      var html = (res.length > 1 ? '<div class="wn">এই তিন মানে <b>দুটি</b> ভিন্ন ত্রিভুজ সম্ভব (বাহু-বাহু-কোণ)। মাঠের আকার দেখে সঠিকটি নিন — নকশায় প্রথমটি দেখানো হয়েছে।</div>' : '')
+        + res.map(function (sol, n) {
+          var a = sol.s[0], b = sol.s[1], c = sol.s[2], ar = 0.5 * b * c * Math.sin(sol.A[0]);
+          return (res.length > 1 ? '<div class="ttl" style="margin-top:12px">সম্ভাব্য ত্রিভুজ ' + T.bn(n + 1) + '</div>' : '') + areaBlock(ar, 'ক্ষেত্রফল')
+            + '<table class="mt">' + row('বাহু a (BC)', len(a), given[0]) + row('বাহু b (CA)', len(b), given[1]) + row('বাহু c (AB)', len(c), given[2])
+            + row('কোণ A', dms(deg(sol.A[0])), given[3]) + row('কোণ B', dms(deg(sol.A[1])), given[4]) + row('কোণ C', dms(deg(sol.A[2])), given[5])
+            + row('পরিসীমা', len(a + b + c), 0) + row('A থেকে BC-তে লম্ব', len(2 * ar / a), 0) + row('B থেকে CA-তে লম্ব', len(2 * ar / b), 0) + row('C থেকে AB-তে লম্ব', len(2 * ar / c), 0) + '</table>';
+        }).join('') + '<div class="legend" style="margin-top:8px"><span><i style="background:var(--ink)"></i>দেওয়া মান</span><span><i style="background:#d97706"></i>নির্ণীত মান</span></div>';
+      var f = triFig(res[0], given);
+      return { fig: f.svg, handles: f.handles, area: 0.5 * res[0].s[1] * res[0].s[2] * Math.sin(res[0].A[0]), res: html };
+    }
+  });
+
+  /* ---------- চার বাহু + কর্ণ (চতুর্ভুজ ও ভাগবণ্টন ১) ---------- */
+  var QC = [C.teal, C.orange, C.violet, C.pink, C.blue, C.slate], QN = ['A', 'B', 'C', 'D'], QK = ['dAB', 'dBC', 'dCD', 'dDA', 'dAC'];
+  function quadForm(withBD) {
+    return side('dAB', 'AB', 'বাহু AB', QC[0]) + side('dBC', 'BC', 'বাহু BC', QC[1]) + side('dCD', 'CD', 'বাহু CD', QC[2]) + side('dDA', 'DA', 'বাহু DA', QC[3]) + side('dAC', 'AC', 'কর্ণ AC (A থেকে C)', QC[4])
+      + (withBD ? side('dBD', 'BD', 'কর্ণ BD — যাচাই (ঐচ্ছিক)', QC[5]) : '');
+  }
+  function quadData() {
+    var v = QK.map(L), d = [60, 45, 64, 42, 78], s = v.map(function (x, i) { return pos(x) ? x : d[i]; });
+    var okT = heron(s[0], s[1], s[4]) > 0 && heron(s[2], s[3], s[4]) > 0, full = v.every(pos);
+    return { v: v, s: okT ? s : d, P: okT ? quadPts(s[0], s[1], s[2], s[3], s[4]) : quadPts(60, 45, 64, 42, 78), full: full, ok: full && okT, okT: okT };
+  }
+  /* drag B (along AB), C or D: the sides and the diagonal follow */
+  function quadHandles(q) {
+    var P = q.P, fill = function () { QK.forEach(function (k, i) { if (!hasL(k)) setL(k, q.s[i]); }); };
+    var bd = function (B, D) { if (hasL('dBD')) setL('dBD', dist(B, D)); };
+    return [
+      { p: P[1], c: QC[0], on: function (pt) { fill(); var B = [Math.max(0.5, pt[0]), 0]; setL('dAB', B[0]); setL('dBC', minL(dist(B, P[2]))); bd(B, P[3]); } },
+      { p: P[2], c: QC[1], on: function (pt) { fill(); setL('dBC', minL(dist(P[1], pt))); setL('dCD', minL(dist(pt, P[3]))); setL('dAC', minL(dist([0, 0], pt))); } },
+      { p: P[3], c: QC[3], on: function (pt) { fill(); setL('dCD', minL(dist(P[2], pt))); setL('dDA', minL(dist([0, 0], pt))); bd(P[1], pt); } }
+    ];
+  }
+  function quadSvg(q, extra, fill) {
+    var P = q.P;
+    return shapeSvg(P, [[0, 1, QC[0], lab(q.v[0], 'AB'), !pos(q.v[0])], [1, 2, QC[1], lab(q.v[1], 'BC'), !pos(q.v[1])], [2, 3, QC[2], lab(q.v[2], 'CD'), !pos(q.v[2])], [3, 0, QC[3], lab(q.v[3], 'DA'), !pos(q.v[3])]], QN, function (m) {
+      var a = m(P[0]), c = m(P[2]);
+      return (extra ? extra(m) : '') + '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + c[0].toFixed(1) + '" y2="' + c[1].toFixed(1) + '" stroke="' + QC[4] + '" stroke-width="2.5" stroke-dasharray="6 5"/>'
+        + '<text class="v" x="' + ((a[0] + c[0]) / 2 + 8).toFixed(1) + '" y="' + ((a[1] + c[1]) / 2 - 6).toFixed(1) + '" style="fill:' + QC[4] + '">' + lab(q.v[4], 'AC') + '</text>';
+    }, fill);
+  }
+
+  /* ---------- জমির ভাগবণ্টন ১ ---------- */
+  /* the land from four sides; diagonals optional (none given: the shape is taken as a cyclic quadrilateral) */
+  function cyclicAC(a, b, c, d) { var x = (a * c + b * d) * (a * d + b * c) / (a * b + c * d); return x > 0 ? Math.sqrt(x) : NaN; }
+  function quadBD(a, b, c, d, bd) {
+    var cosA = (a * a + d * d - bd * bd) / (2 * a * d), sA = Math.sqrt(Math.max(0, 1 - cosA * cosA)), B = [a, 0], D = [d * cosA, d * sA];
+    var dx = D[0] - B[0], dy = D[1] - B[1], L2 = dx * dx + dy * dy, Ld = Math.sqrt(L2), x = (b * b - c * c + L2) / (2 * Ld), h = Math.sqrt(Math.max(0, b * b - x * x));
+    var mx = B[0] + dx / Ld * x, my = B[1] + dy / Ld * x, C1 = [mx - dy / Ld * h, my + dx / Ld * h], C2 = [mx + dy / Ld * h, my - dx / Ld * h];
+    var side = function (p) { return dx * (p[1] - B[1]) - dy * (p[0] - B[0]); };
+    return [[0, 0], B, side(C1) * side([0, 0]) < 0 ? C1 : C2, D];
+  }
+  function landQuad() {
+    var v = ['dAB', 'dBC', 'dCD', 'dDA'].map(L), AC = L('dAC'), BD = L('dBD'), d = [60, 45, 64, 42], s = v.map(function (x, i) { return pos(x) ? x : d[i]; });
+    var full = v.every(pos), r = { v: v, AC: AC, BD: BD, full: full, err: '' };
+    var okQ = s.every(function (x, i) { return x < sum(s) - x; });
+    if (pos(AC)) {
+      if (heron(s[0], s[1], AC) > 0 && heron(s[2], s[3], AC) > 0) { r.P = quadPts(s[0], s[1], s[2], s[3], AC); r.mode = 'AC'; }
+      else r.err = 'কর্ণ AC দিয়ে ত্রিভুজ হয় না — মাপ মিলিয়ে দেখুন।';
+    } else if (pos(BD)) {
+      if (heron(s[0], s[3], BD) > 0 && heron(s[1], s[2], BD) > 0) { r.P = quadBD(s[0], s[1], s[2], s[3], BD); r.mode = 'BD'; }
+      else r.err = 'কর্ণ BD দিয়ে ত্রিভুজ হয় না — মাপ মিলিয়ে দেখুন।';
+    } else if (okQ) { var ac = cyclicAC(s[0], s[1], s[2], s[3]); if (heron(s[0], s[1], ac) > 0 && heron(s[2], s[3], ac) > 0) { r.P = quadPts(s[0], s[1], s[2], s[3], ac); r.mode = 'cyc'; } }
+    if (!r.P) { if (!r.err) r.err = 'এই চার বাহু দিয়ে চতুর্ভুজ হয় না — যেকোনো বাহু বাকি তিনটির যোগফলের চেয়ে ছোট হতে হয়।'; r.P = quadPts(60, 45, 64, 42, cyclicAC(60, 45, 64, 42)); r.bad = true; }
+    return r;
+  }
+  view({
+    id: 'div1', g1: '#ea580c', g2: '#f59e0b', t: 'জমির ভাগবণ্টন ১', s: 'চার বাহু (+ঐচ্ছিক কর্ণ) দিয়ে ভাগ', scale: true,
+    keys: /^d[ABCD][ABCD]\||^d1/,
+    hint: 'মূল জমির চার কোণ A, B, C, D পর পর ঘুরে নাম দিয়ে চার বাহু লিখুন (কর্ণ জানা থাকলে দিন — বেশি নির্ভুল হবে)। তারপর প্রত্যেক অংশ যেকোনো দিক থেকে পরিমাণ লিখে, খুঁটি লিখে বা নকশায় কোণ টেনে ঠিক করুন।',
+    form: function () {
+      return side('dAB', 'AB', 'বাহু AB', QC[0]) + side('dBC', 'BC', 'বাহু BC', QC[1]) + side('dCD', 'CD', 'বাহু CD', QC[2]) + side('dDA', 'DA', 'বাহু DA', QC[3])
+        + '<div class="divider"><span>কর্ণ (ঐচ্ছিক)</span></div>' + side('dAC', 'AC', 'কর্ণ AC (A থেকে C)', QC[4]) + side('dBD', 'BD', 'কর্ণ BD (B থেকে D)', QC[5])
+        + '<div class="divider"><span>কার কতটুকু জমি</span></div>' + sharesHtml('d1', [['0', 'AB'], ['1', 'BC'], ['2', 'CD'], ['3', 'DA']], function (k) {
+          return [QN[(k + 3) % 4] + QN[k] + ' বাহুতে ' + QN[k] + ' থেকে', QN[(k + 1) % 4] + QN[(k + 2) % 4] + ' বাহুতে ' + QN[(k + 1) % 4] + ' থেকে'];
+        });
+    },
+    calc: function () {
+      var q = landQuad(), P = q.P, en = ['AB', 'BC', 'CD', 'DA'];
+      var eng = q.full && !q.bad ? shareEngine({ P: P, pre: 'd1', en: en, meas: q.v }) : null;
+      var fig = shapeSvg(P, [[0, 1, QC[0], lab(q.v[0], 'AB'), !pos(q.v[0])], [1, 2, QC[1], lab(q.v[1], 'BC'), !pos(q.v[1])], [2, 3, QC[2], lab(q.v[2], 'CD'), !pos(q.v[2])], [3, 0, QC[3], lab(q.v[3], 'DA'), !pos(q.v[3])]], QN, function (m) {
+        var g = eng ? eng.draw(m) : '';
+        if (q.mode === 'AC' || q.mode === 'BD') { var a = m(P[q.mode === 'AC' ? 0 : 1]), c = m(P[q.mode === 'AC' ? 2 : 3]); g += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + c[0].toFixed(1) + '" y2="' + c[1].toFixed(1) + '" stroke="' + QC[4] + '" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>'; }
+        return g;
+      }, 'rgba(148,163,184,.16)');
+      var hs = eng ? eng.handles : [];
+      if (!q.full) return { fig: fig, handles: hs, res: '<div class="empty">মূল জমির চার বাহু দিন।</div>' };
+      if (q.bad) return { fig: fig, handles: hs, res: '<div class="empty">' + q.err + '</div>' };
+      var extra = '';
+      if (q.mode === 'cyc') extra = '<div class="steps">কর্ণ দেওয়া হয়নি, তাই জমিকে বৃত্তীয় চতুর্ভুজ (চার কোণ একটি বৃত্তের উপর) ধরা হয়েছে। মাঠের কর্ণ মেপে দিলে হিসাব নির্ভুল হবে।</div>';
+      if (q.mode === 'AC' && pos(q.BD)) { var bd = dist(P[1], P[3]), good = Math.abs(bd - q.BD) <= Math.max(0.5, q.BD * 0.01); extra = '<div class="steps">কর্ণ BD হিসাবে ' + len(bd) + ', মাপা ' + len(q.BD) + ' — <span class="' + (good ? 'ok2">মিলছে ✓' : 'bad2">মিলছে না, মাপ আবার দেখুন') + '</span></div>'; }
+      if (q.err) extra += '<div class="wn">' + q.err + '</div>';
+      return { fig: fig, handles: hs, area: eng.total, res: eng.result('মোট জমি', extra), after: eng.after };
+    }
+  });
+
+  /* ---------- জমির ভাগবণ্টন ২ ---------- */
+  var DIRN = { N: 'উত্তর', S: 'দক্ষিণ', E: 'পূর্ব', W: 'পশ্চিম' }, DC = { N: C.teal, S: C.orange, E: C.violet, W: C.pink };
+  /* corners A (দক্ষিণ-পশ্চিম), B (দক্ষিণ-পূর্ব), C (উত্তর-পূর্ব), D (উত্তর-পশ্চিম) → sides AB = দক্ষিণ, BC = পূর্ব, CD = উত্তর, DA = পশ্চিম */
+  var D2EN = ['দক্ষিণ (AB)', 'পূর্ব (BC)', 'উত্তর (CD)', 'পশ্চিম (DA)'];
+  view({
+    id: 'div2', g1: '#16a34a', g2: '#84cc16', t: 'জমির ভাগবণ্টন ২', s: 'চার দিকের মাপ দিয়ে সহজ ভাগ', scale: true,
+    keys: /^n[NSEW]\||^d2/,
+    hint: 'মূল জমির শুধু উত্তর, দক্ষিণ, পূর্ব ও পশ্চিম দিকের মাপ দিন (কোণ: A দক্ষিণ-পশ্চিম, B দক্ষিণ-পূর্ব, C উত্তর-পূর্ব, D উত্তর-পশ্চিম)। তারপর প্রত্যেক অংশ যেকোনো দিক থেকে পরিমাণ লিখে, খুঁটি লিখে বা নকশায় কোণ টেনে ঠিক করুন।',
+    form: function () {
+      return side('nN', 'উ', 'উত্তর দিকের মাপ (CD)', DC.N) + side('nS', 'দ', 'দক্ষিণ দিকের মাপ (AB)', DC.S) + side('nE', 'পূ', 'পূর্ব দিকের মাপ (BC)', DC.E) + side('nW', 'প', 'পশ্চিম দিকের মাপ (DA)', DC.W)
+        + '<div class="divider"><span>কার কতটুকু জমি</span></div>' + sharesHtml('d2', [['0', 'দক্ষিণ'], ['1', 'পূর্ব'], ['2', 'উত্তর'], ['3', 'পশ্চিম']], function (k) {
+          return [D2EN[(k + 3) % 4] + ' বাহুতে ' + QN[k] + ' থেকে', D2EN[(k + 1) % 4] + ' বাহুতে ' + QN[(k + 1) % 4] + ' থেকে'];
+        });
+    },
+    calc: function () {
+      var v = { N: L('nN'), S: L('nS'), E: L('nE'), W: L('nW') }, m = {}, full = true;
+      Object.keys(v).forEach(function (k) { m[k] = pos(v[k]) ? v[k] : { N: 60, S: 70, E: 45, W: 40 }[k]; if (!pos(v[k])) full = false; });
+      var xl = (m.S - m.N) / 2, P = [[0, 0], [m.S, 0], [xl + m.N, m.E], [xl, m.W]]; // area of this shape = গড় দৈর্ঘ্য × গড় প্রস্থ
+      var eng = full ? shareEngine({ P: P, pre: 'd2', en: D2EN, meas: [m.S, m.E, m.N, m.W] }) : null;
+      var lb = function (d, short) { return pos(v[d]) ? short + ': ' + len(v[d]) : DIRN[d] + ' = ?'; };
+      var fig = shapeSvg(P, [[3, 2, DC.N, lb('N', 'উ'), !pos(v.N)], [0, 1, DC.S, lb('S', 'দ'), !pos(v.S)], [1, 2, DC.E, lb('E', 'পূ'), !pos(v.E)], [0, 3, DC.W, lb('W', 'প'), !pos(v.W)]], QN, function (mp) {
+        return (eng ? eng.draw(mp) : '') + '<text x="' + (W - 16) + '" y="18" text-anchor="middle">N↑</text>';
+      }, 'rgba(148,163,184,.16)');
+      var hs = eng ? eng.handles : [];
+      if (!full) return { fig: fig, handles: hs, res: '<div class="empty">মূল জমির চার দিকের মাপ দিন।</div>' };
+      return { fig: fig, handles: hs, area: eng.total, res: eng.result('মোট জমি (গড় পদ্ধতিতে)') + '<div class="steps">চার দিকের মাপ ধরে জমিকে প্রায়-চতুর্ভুজ (গড় পদ্ধতি) ধরা হয়েছে। খুব বাঁকা জমিতে "ভাগবণ্টন ১" (কর্ণসহ) বেশি নির্ভুল।</div>', after: eng.after };
+    }
+  });
+
+  /* ---------- simple shapes ---------- */
+  view({
+    id: 'rect', g1: '#0ea5e9', g2: '#2563eb', t: 'আয়তক্ষেত্র', s: 'দৈর্ঘ্য × প্রস্থ', scale: true, hint: 'চার কোণ সমকোণ এমন জমি। দৈর্ঘ্য ও প্রস্থ দিন।',
+    form: function () { return side('rL', 'দৈ', 'দৈর্ঘ্য', C.teal) + side('rW', 'প্র', 'প্রস্থ', C.orange); },
+    calc: function () {
+      var l = L('rL'), w = L('rW'), ll = pos(l) ? l : 40, ww = pos(w) ? w : 28, P = [[0, 0], [ll, 0], [ll, ww], [0, ww]];
+      var fig = shapeSvg(P, [[0, 1, C.teal, lab(l, 'দৈর্ঘ্য'), !pos(l)], [1, 2, C.orange, lab(w, 'প্রস্থ'), !pos(w)], [2, 3, C.teal, '', !pos(l)], [3, 0, C.orange, '', !pos(w)]], QN);
+      var hs = [{ p: P[2], c: C.teal, on: function (pt) { setL('rL', minL(pt[0])); setL('rW', minL(pt[1])); } }];
+      if (!pos(l) || !pos(w)) return { fig: fig, handles: hs, res: '<div class="empty">দৈর্ঘ্য ও প্রস্থ দিন, অথবা কোণের বিন্দু টানুন।</div>' };
+      return { fig: fig, handles: hs, area: l * w, res: areaBlock(l * w) + '<div class="steps">' + len(l) + ' × ' + len(w) + ' = <b>' + T.f(l * w, 2) + ' বর্গফুট</b></div>' };
+    }
+  });
+  view({
+    id: 'tbh', g1: '#db2777', g2: '#f472b6', keys: /^tbhR$/, t: 'ত্রিভুজ (ভূমি ও উচ্চতা)', s: '½ × ভূমি × উচ্চতা', scale: true, hint: 'ভূমি এবং বিপরীত কোণ থেকে ভূমির উপর লম্ব (উচ্চতা) দিন।',
+    form: function () { return side('bB', 'ভূ', 'ভূমি', C.teal) + side('bH', 'উ', 'উচ্চতা (লম্ব)', C.pink); },
+    calc: function () {
+      var b = L('bB'), h = L('bH'), bb = pos(b) ? b : 40, hh = pos(h) ? h : 26, r = isFinite(+S.tbhR) && S.tbhR != null ? +S.tbhR : 0.62, P = [[0, 0], [bb, 0], [bb * r, hh]];
+      var fig = shapeSvg(P, [[0, 1, C.teal, lab(b, 'ভূমি'), !pos(b)], [1, 2, C.slate, '', false], [2, 0, C.slate, '', false]], ['A', 'B', 'C'], function (m) {
+        var t = m(P[2]), f = m([bb * r, 0]);
+        return '<line x1="' + t[0].toFixed(1) + '" y1="' + t[1].toFixed(1) + '" x2="' + f[0].toFixed(1) + '" y2="' + f[1].toFixed(1) + '" stroke="' + C.pink + '" stroke-width="3.5" stroke-dasharray="7 5"/><text class="v" x="' + (t[0] + 8).toFixed(1) + '" y="' + ((t[1] + f[1]) / 2).toFixed(1) + '" style="fill:' + C.pink + '">' + lab(h, 'উচ্চতা') + '</text>';
+      });
+      var hs = [
+        { p: P[1], c: C.teal, on: function (pt) { setL('bB', minL(pt[0])); if (!pos(h)) setL('bH', hh); } },
+        { p: P[2], c: C.pink, on: function (pt) { setL('bH', minL(pt[1])); S.tbhR = String(Math.max(-0.6, Math.min(1.6, pt[0] / bb))); if (!pos(b)) setL('bB', bb); } }
+      ];
+      if (!pos(b) || !pos(h)) return { fig: fig, handles: hs, res: '<div class="empty">ভূমি ও উচ্চতা দিন, অথবা বিন্দু টানুন।</div>' };
+      var a = b * h / 2; return { fig: fig, handles: hs, area: a, res: areaBlock(a) + '<div class="steps">½ × ' + len(b) + ' × ' + len(h) + ' = <b>' + T.f(a, 2) + ' বর্গফুট</b></div>' };
+    }
+  });
+  view({
+    id: 'quad', g1: '#9333ea', g2: '#c084fc', t: 'চতুর্ভুজ (কর্ণসহ)', s: 'চার বাহু + কর্ণ, নির্ভুল', scale: true, hint: 'কর্ণ AC চতুর্ভুজকে দুই ত্রিভুজে ভাগ করে: (AB, BC, AC) ও (CD, DA, AC)। প্রতিটির ক্ষেত্রফল হেরনের সূত্রে বের করে যোগ করা হয়।',
+    form: function () { return quadForm(false); },
+    calc: function () {
+      var q = quadData(), fig = quadSvg(q), hs = quadHandles(q);
+      if (!q.full) return { fig: fig, handles: hs, res: '<div class="empty">চার বাহু ও কর্ণ AC দিন, অথবা B, C, D বিন্দু টানুন।</div>' };
+      if (!q.okT) return { fig: fig, handles: hs, res: '<div class="empty">মাপ মিলছে না — বাহু ও কর্ণ দিয়ে ত্রিভুজ হয় না।</div>' };
+      var x = heron(q.v[0], q.v[1], q.v[4]), y = heron(q.v[2], q.v[3], q.v[4]);
+      return { fig: fig, handles: hs, area: x + y, res: areaBlock(x + y) + '<div class="steps">ত্রিভুজ ABC = ' + T.f(x, 2) + ' বর্গফুট<br>ত্রিভুজ ACD = ' + T.f(y, 2) + ' বর্গফুট<br>মোট = <b>' + T.f(x + y, 2) + ' বর্গফুট</b></div>' };
+    }
+  });
+  view({
+    id: 'trap', g1: '#f59e0b', g2: '#ef4444', t: 'ট্রাপিজিয়াম', s: 'দুই সমান্তরাল বাহু ও উচ্চতা', scale: true, hint: 'দুটি সমান্তরাল বাহু এবং তাদের মধ্যকার লম্ব দূরত্ব (উচ্চতা) দিন।',
+    form: function () { return side('zA', 'ক', 'উপরের সমান্তরাল বাহু', C.teal) + side('zB', 'খ', 'নিচের সমান্তরাল বাহু', C.orange) + side('zH', 'উ', 'উচ্চতা (লম্ব দূরত্ব)', C.pink); },
+    calc: function () {
+      var a = L('zA'), b = L('zB'), h = L('zH'), aa = pos(a) ? a : 30, bb = pos(b) ? b : 48, hh = pos(h) ? h : 26, x = (bb - aa) / 2, P = [[0, 0], [bb, 0], [x + aa, hh], [x, hh]];
+      var fig = shapeSvg(P, [[3, 2, C.teal, lab(a, 'ক'), !pos(a)], [0, 1, C.orange, lab(b, 'খ'), !pos(b)], [1, 2, C.slate, '', false], [3, 0, C.slate, '', false]], QN, function (m) {
+        var t = m([x + aa / 2, hh]), f = m([x + aa / 2, 0]);
+        return '<line x1="' + t[0].toFixed(1) + '" y1="' + t[1].toFixed(1) + '" x2="' + f[0].toFixed(1) + '" y2="' + f[1].toFixed(1) + '" stroke="' + C.pink + '" stroke-width="3.5" stroke-dasharray="7 5"/><text class="v" x="' + (t[0] + 8).toFixed(1) + '" y="' + ((t[1] + f[1]) / 2 + 4).toFixed(1) + '" style="fill:' + C.pink + '">' + lab(h, 'উচ্চতা') + '</text>';
+      });
+      var fill = function () { if (!pos(a)) setL('zA', aa); if (!pos(b)) setL('zB', bb); if (!pos(h)) setL('zH', hh); };
+      var hs = [
+        { p: P[1], c: C.orange, on: function (pt) { fill(); setL('zB', minL(pt[0])); } },
+        { p: P[2], c: C.teal, on: function (pt) { fill(); setL('zA', minL(pt[0] - P[3][0])); setL('zH', minL(pt[1])); } },
+        { p: P[3], c: C.teal, on: function (pt) { fill(); setL('zA', minL(P[2][0] - pt[0])); setL('zH', minL(pt[1])); } }
+      ];
+      if (![a, b, h].every(pos)) return { fig: fig, handles: hs, res: '<div class="empty">দুই সমান্তরাল বাহু ও উচ্চতা দিন, অথবা বিন্দু টানুন।</div>' };
+      var ar = (a + b) / 2 * h; return { fig: fig, handles: hs, area: ar, res: areaBlock(ar) + '<div class="steps">½ × (' + len(a) + ' + ' + len(b) + ') × ' + len(h) + ' = <b>' + T.f(ar, 2) + ' বর্গফুট</b></div>' };
+    }
+  });
+  view({
+    id: 'circle', g1: '#06b6d4', g2: '#3b82f6', t: 'বৃত্ত', s: 'π × ব্যাসার্ধ²', scale: true, hint: 'কেন্দ্র থেকে পরিধি পর্যন্ত দূরত্ব (ব্যাসার্ধ) দিন। ব্যাস জানলে তার অর্ধেক দিন।',
+    form: function () { return side('cR', 'r', 'ব্যাসার্ধ', C.cyan); },
+    calc: function () {
+      var r = L('cR'), R = pos(r) ? r : 20, m = fitter([[-R, -R], [R, R]], W, Hh, 26), c = m([0, 0]), e = m([R, 0]), rr = e[0] - c[0];
+      var g = svgOpen() + '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="rgba(20,184,166,.13)" stroke="' + C.slate + '" stroke-width="3.5"/><line x1="' + c[0].toFixed(1) + '" y1="' + c[1].toFixed(1) + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '" stroke="' + C.cyan + '" stroke-width="4.5"' + (pos(r) ? '' : ' stroke-dasharray="7 6"') + '/><circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="4" fill="var(--ink)"/><text x="' + (c[0] - 12).toFixed(1) + '" y="' + (c[1] + 16).toFixed(1) + '">O</text><text x="' + (e[0] + 10).toFixed(1) + '" y="' + (e[1] + 16).toFixed(1) + '">P</text><text class="v" x="' + ((c[0] + e[0]) / 2).toFixed(1) + '" y="' + (c[1] - 10).toFixed(1) + '" text-anchor="middle" style="fill:' + C.cyan + '">' + lab(r, 'r') + '</text></svg>';
+      var hs = [{ p: [R, 0], c: C.cyan, on: function (pt) { setL('cR', minL(Math.hypot(pt[0], pt[1]))); } }];
+      if (!pos(r)) return { fig: g, handles: hs, res: '<div class="empty">ব্যাসার্ধ দিন, অথবা বিন্দু টানুন।</div>' };
+      var a = Math.PI * r * r; return { fig: g, handles: hs, area: a, res: areaBlock(a) + '<div class="steps">π × ' + len(r) + '² = <b>' + T.f(a, 2) + ' বর্গফুট</b> · পরিধি ' + len(2 * Math.PI * r) + '</div>' };
+    }
+  });
+
+  view({
+    id: 'ellipse', g1: '#0ea5e9', g2: '#a855f7', t: 'উপবৃত্তাকার জমি', s: 'X × Y × π ÷ ৪', scale: true, hint: 'ডিম্বাকার (উপবৃত্তাকার) জমির সবচেয়ে লম্বা দিকের পুরো দৈর্ঘ্য X এবং তার আড়াআড়ি সবচেয়ে চওড়া দিকের পুরো প্রস্থ Y দিন। ক্ষেত্রফল = XYπ/4।',
+    form: function () { return side('eX', 'X', 'বড় অক্ষ — পুরো দৈর্ঘ্য', C.blue) + side('eY', 'Y', 'ছোট অক্ষ — পুরো প্রস্থ', C.violet); },
+    calc: function () {
+      var x = L('eX'), y = L('eY'), X = pos(x) ? x : 60, Y = pos(y) ? y : 36, a = X / 2, b = Y / 2, m = fitter([[-a, -b], [a, b]], W, Hh, 34), c = m([0, 0]), ex = m([a, 0]), ey = m([0, b]), wx = m([-a, 0]), sy = m([0, -b]);
+      var g = svgOpen() + '<ellipse cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" rx="' + (ex[0] - c[0]).toFixed(1) + '" ry="' + (c[1] - ey[1]).toFixed(1) + '" fill="rgba(14,165,233,.13)" stroke="' + C.slate + '" stroke-width="3.5"/>'
+        + '<line x1="' + wx[0].toFixed(1) + '" y1="' + c[1].toFixed(1) + '" x2="' + ex[0].toFixed(1) + '" y2="' + c[1].toFixed(1) + '" stroke="' + C.blue + '" stroke-width="4"' + (pos(x) ? '' : ' stroke-dasharray="7 6"') + '/>'
+        + '<line x1="' + c[0].toFixed(1) + '" y1="' + sy[1].toFixed(1) + '" x2="' + c[0].toFixed(1) + '" y2="' + ey[1].toFixed(1) + '" stroke="' + C.violet + '" stroke-width="4"' + (pos(y) ? '' : ' stroke-dasharray="7 6"') + '/>'
+        + '<text x="' + (wx[0] - 12).toFixed(1) + '" y="' + (c[1] + 4).toFixed(1) + '">A</text><text x="' + (ex[0] + 6).toFixed(1) + '" y="' + (c[1] + 4).toFixed(1) + '">B</text><text x="' + (c[0] - 5).toFixed(1) + '" y="' + (sy[1] + 16).toFixed(1) + '">D</text><text x="' + (c[0] - 5).toFixed(1) + '" y="' + (ey[1] - 6).toFixed(1) + '">C</text>'
+        + '<text class="v" x="' + ((c[0] + ex[0]) / 2 + 4).toFixed(1) + '" y="' + (c[1] - 7).toFixed(1) + '" text-anchor="middle" style="fill:' + C.blue + '">X = ' + (pos(x) ? len(x) : '?') + '</text>'
+        + '<text class="v" x="' + (c[0] + 8).toFixed(1) + '" y="' + ((c[1] + ey[1]) / 2).toFixed(1) + '" style="fill:' + C.violet + '">Y = ' + (pos(y) ? len(y) : '?') + '</text></svg>';
+      var hs = [{ p: [a, 0], c: C.blue, on: function (pt) { setL('eX', minL(2 * Math.abs(pt[0]))); if (!pos(y)) setL('eY', Y); } }, { p: [0, b], c: C.violet, on: function (pt) { setL('eY', minL(2 * Math.abs(pt[1]))); if (!pos(x)) setL('eX', X); } }];
+      if (!pos(x) || !pos(y)) return { fig: g, handles: hs, res: '<div class="empty">X ও Y দিন, অথবা বিন্দু টানুন।</div>' };
+      var ar = x * y * Math.PI / 4;
+      return { fig: g, handles: hs, area: ar, res: areaBlock(ar) + '<div class="steps">ক্ষেত্রফল = X × Y × π ÷ ৪ = ' + T.f(x, 3) + ' × ' + T.f(y, 3) + ' × ৩.১৪১৬ ÷ ৪ = <b>' + T.f(ar, 2) + ' বর্গফুট</b></div>' };
+    }
+  });
+
+  /* ---------- কো-অর্ডিনেট ---------- */
+  var unitOpts = LEN.map(function (u, i) { return [String(i), u[0]]; });
+  var r2 = function (x) { return String(Math.round(x * 100) / 100); };
+  view({
+    id: 'coord', g1: '#475569', g2: '#0ea5e9', t: 'কো-অর্ডিনেট', s: 'কোণগুলোর x y থেকে', hint: 'প্রতি লাইনে একটি কোণের x ও y (পর পর ঘুরে সাজিয়ে)। যেমন: 0 0, 40 0, 40 30, 0 30। নকশার বিন্দু টানলেও লেখা বদলাবে।',
+    form: function () { return area('co', 'x y', 'কোণগুলোর অবস্থান (প্রতি লাইনে একটি)', C.blue, 6, '0 0\n40 0\n40 30\n0 30') + select('cou', 'একক', 'দৈর্ঘ্যের একক', C.slate, unitOpts, '0'); },
+    calc: function () {
+      var k = LEN[+(S.cou || 0)][1], P = [], bad = false;
+      String(S.co || '').split(/\n+/).forEach(function (ln) { ln = ln.trim(); if (!ln) return; var p = T.en(ln).split(/[\s,;]+/).map(parseFloat); if (p.length < 2 || !isFinite(p[0]) || !isFinite(p[1])) bad = true; else P.push([p[0] * k, p[1] * k]); });
+      var sample = P.length < 3 || bad, D = sample ? [[0, 0], [40, 0], [44, 30], [6, 34]].map(function (p) { return [p[0] * k, p[1] * k]; }) : P;
+      var m = fitter(D, W, Hh, 40), cen = centre(D, m), g = svgOpen() + '<polygon points="' + pts(D, m) + '" fill="rgba(37,99,235,.12)" stroke="' + C.blue + '" stroke-width="3.5"' + (sample ? ' stroke-dasharray="7 6"' : '') + '/>';
+      g += D.map(function (p, i) { var q = m(p), dx = q[0] - cen[0], dy = q[1] - cen[1], d = Math.hypot(dx, dy) || 1; return '<text x="' + (q[0] + dx / d * 17).toFixed(1) + '" y="' + (q[1] + dy / d * 17 + 4).toFixed(1) + '" text-anchor="middle">' + ABC[i % 26] + '</text>'; }).join('') + '</svg>';
+      var hs = D.map(function (p, i) { return { p: p, c: SHARE[i % SHARE.length], on: function (pt) { var A = D.map(function (x) { return x.slice(); }); A[i] = pt; S.co = A.map(function (x) { return r2(x[0] / k) + ' ' + r2(x[1] / k); }).join('\n'); } }; });
+      if (bad) return { fig: g, handles: hs, res: '<div class="empty">প্রতি লাইনে দুটি সংখ্যা (x y) দিন।</div>' };
+      if (sample) return { fig: g, handles: hs, res: '<div class="empty">কমপক্ষে ৩টি কোণের x y দিন, অথবা নমুনার বিন্দু টানুন।</div>' };
+      var a = Math.abs(pArea(P)), per = 0; for (var i = 0; i < P.length; i++) per += dist(P[i], P[(i + 1) % P.length]);
+      return { fig: g, handles: hs, area: a, res: areaBlock(a) + '<div class="steps">কোণ ' + T.bn(P.length) + 'টি · পরিসীমা ' + T.f(per / k, 2) + ' ' + LEN[+(S.cou || 0)][0] + '</div>' };
+    }
+  });
+
+  /* ---------- অফসেট ---------- */
+  view({
+    id: 'off', g1: '#65a30d', g2: '#14b8a6', t: 'অফসেট পদ্ধতি', s: 'ভিত্তিরেখা থেকে সমান ব্যবধানে', hint: 'ভিত্তিরেখা বরাবর সমান দূরত্বে মাপা অফসেটগুলো (উচ্চতা) কমা বা স্পেস দিয়ে লিখুন। নকশার বিন্দু উপরে-নিচে টানলেও বদলাবে।',
+    form: function () { return field('oi', 'ব্যবধান', 'অফসেটগুলোর মাঝের দূরত্ব', C.teal, '', 'যেমন ১০') + area('oo', 'অফসেট', 'অফসেটগুলো (ক্রমানুসারে)', C.green, 3, '0 4.5 6 5.2 3 0') + select('ou', 'একক', 'দৈর্ঘ্যের একক', C.slate, unitOpts, '0'); },
+    calc: function () {
+      var k = LEN[+(S.ou || 0)][1], h = num('oi') * k, o = T.en(S.oo || '').split(/[\s,;]+/).filter(Boolean).map(parseFloat), ok = h > 0 && o.length >= 2 && o.every(isFinite);
+      var D = ok ? o.map(function (x) { return x * k; }) : [0, 4.5, 6, 5.2, 3, 0].map(function (x) { return x * k; }), hh = ok ? h : 10 * k, P = [[0, 0]];
+      D.forEach(function (y, i) { P.push([i * hh, y]); }); P.push([(D.length - 1) * hh, 0]);
+      var m = fitter(P.concat([[0, Math.max.apply(0, D) * 1.15 + 0.01]]), W, Hh, 30), g = svgOpen() + '<polygon points="' + pts(P, m) + '" fill="rgba(101,163,13,.16)"/>';
+      D.forEach(function (y, i) { var a = m([i * hh, 0]), b = m([i * hh, y]); g += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + C.green + '" stroke-width="3" stroke-dasharray="5 4"/><text x="' + b[0].toFixed(1) + '" y="' + (b[1] - 9).toFixed(1) + '" text-anchor="middle">' + ABC[i % 26] + '</text>'; });
+      var a0 = m([0, 0]), a1 = m([(D.length - 1) * hh, 0]);
+      g += '<polyline points="' + pts(P.slice(1, -1), m) + '" fill="none" stroke="' + C.green + '" stroke-width="3.5"' + (ok ? '' : ' stroke-dasharray="7 6"') + '/><line x1="' + a0[0].toFixed(1) + '" y1="' + a0[1].toFixed(1) + '" x2="' + a1[0].toFixed(1) + '" y2="' + a1[1].toFixed(1) + '" stroke="' + C.teal + '" stroke-width="4.5"/><text x="' + ((a0[0] + a1[0]) / 2).toFixed(1) + '" y="' + (a0[1] + 18).toFixed(1) + '" text-anchor="middle">ভিত্তিরেখা</text></svg>';
+      var hs = D.map(function (y, i) { return { p: [i * hh, y], c: C.green, on: function (pt) { var A = D.map(function (x) { return x / k; }); A[i] = Math.max(0, pt[1] / k); S.oo = A.map(r2).join(' '); if (!(num('oi') > 0)) S.oi = r2(hh / k); } }; });
+      if (!ok) return { fig: g, handles: hs, res: '<div class="empty">ব্যবধান ও কমপক্ষে ২টি অফসেট দিন।</div>' };
+      var tz = 0; for (var i = 0; i < D.length - 1; i++) tz += (D[i] + D[i + 1]) / 2 * h;
+      var html = areaBlock(tz, 'ট্রাপিজয়ডাল নিয়মে');
+      if ((D.length - 1) % 2 === 0) { var sm = D[0] + D[D.length - 1]; for (var j = 1; j < D.length - 1; j++) sm += (j % 2 ? 4 : 2) * D[j]; var sp = h / 3 * sm; html += '<div class="steps">সিম্পসনের নিয়মে: <b>' + shotok(sp) + '</b> (' + T.f(sp, 2) + ' বর্গফুট)</div>'; }
+      else html += '<div class="steps">সিম্পসনের নিয়মে ভাগের সংখ্যা জোড় (অফসেট বিজোড়) হতে হয়।</div>';
+      return { fig: g, handles: hs, area: tz, res: html };
+    }
+  });
+
+  /* ---------- এককের রূপান্তর ---------- */
+  view({
+    id: 'conv', g1: '#8b5cf6', g2: '#ec4899', t: 'এককের রূপান্তর', s: 'শতাংশ, কাঠা, একর, বিঘা…', hint: '১ শতাংশ = ৪৩৫.৬ বর্গফুট = ১০০০ বর্গ লিংক · ১ একর = ১০০ শতাংশ · ১ কাঠা = ৭২০ বর্গফুট = ১৬ ছটাক · ১ অযুতাংশ = ১/১০,০০০ একর।',
+    form: function () {
+      return field('cv', 'পরিমাণ', 'জমির পরিমাণ', C.violet, '', '১') + select('cu', 'একক', 'কোন এককে', C.pink, areaUnits().map(function (u, i) { return [String(i), u[0]]; }), '0')
+        + select('bigha', 'বিঘা', '১ বিঘা কত ধরবেন', C.slate, [['14400', '২০ কাঠা = ১৪,৪০০ বর্গফুট (প্রচলিত)'], ['14374.8', '৩৩ শতাংশ (ভূমি অফিসের হিসাব)']], '14400');
+    },
+    calc: function () {
+      var n = num('cv'), u = areaUnits()[+(S.cu || 0)], sq = n * u[1], s = pos(sq) ? Math.sqrt(sq) : 20.87;
+      var m = fitter([[0, 0], [s, s]], W, Hh, 40), a = m([0, 0]), b = m([s, s]);
+      var g = svgOpen() + '<rect x="' + a[0].toFixed(1) + '" y="' + b[1].toFixed(1) + '" width="' + (b[0] - a[0]).toFixed(1) + '" height="' + (a[1] - b[1]).toFixed(1) + '" rx="3" fill="rgba(139,92,246,.14)" stroke="' + C.violet + '" stroke-width="4"' + (pos(sq) ? '' : ' stroke-dasharray="7 6"') + '/>' + '<text x="' + (a[0] - 12).toFixed(1) + '" y="' + (a[1] + 4).toFixed(1) + '">A</text><text x="' + (b[0] + 6).toFixed(1) + '" y="' + (a[1] + 4).toFixed(1) + '">B</text><text x="' + (b[0] + 6).toFixed(1) + '" y="' + (b[1] + 4).toFixed(1) + '">C</text><text x="' + (a[0] - 12).toFixed(1) + '" y="' + (b[1] + 4).toFixed(1) + '">D</text>'
+        + '<text class="v" x="' + ((a[0] + b[0]) / 2).toFixed(1) + '" y="' + (a[1] + 18).toFixed(1) + '" text-anchor="middle" style="fill:' + C.violet + '">বর্গাকার হলে প্রতি বাহু ' + (pos(sq) ? len(s) : '?') + '</text></svg>';
+      var hs = [{ p: [s, s], c: C.violet, on: function (pt) { var side2 = Math.max(0.5, Math.max(pt[0], pt[1])); S.cv = String(Math.round(side2 * side2 / u[1] * 10000) / 10000); } }];
+      if (!pos(sq)) return { fig: g, handles: hs, res: '<div class="empty">পরিমাণ দিন, অথবা কোণের বিন্দু টানুন।</div>' };
+      return { fig: g, handles: hs, area: sq, res: areaBlock(sq, T.f(n, 4) + ' ' + u[0] + ' =') + '<table class="mt">' + areaUnits().map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + T.f(sq / x[1], x[2]) + '</td></tr>'; }).join('') + '</table>' };
+    }
+  });
+
+  /* ---------- দুই হিসাবের ব্যবধান ---------- */
+  view({
+    id: 'cmp', g1: '#dc2626', g2: '#f97316', t: 'দুই হিসাবের ব্যবধান', s: 'গ্রহণযোগ্য ভুলের মধ্যে কিনা', hint: 'দুই পদ্ধতিতে পাওয়া জমির পরিমাণ (শতাংশে) দিন। ব্যবধান গ্রহণযোগ্য সীমার মধ্যে কিনা দেখাবে।',
+    form: function () { return field('k1', '১', 'প্রথম হিসাব', C.teal, 'শতাংশ') + field('k2', '২', 'দ্বিতীয় হিসাব', C.orange, 'শতাংশ') + field('k3', '±', 'গ্রহণযোগ্য গাণিতিক ভুল', C.slate, 'শতাংশ', '০.০৩'); },
+    calc: function () {
+      if (S.k3 == null) S.k3 = '০.০৩';
+      var a = num('k1'), b = num('k2'), t = num('k3'), mx = Math.max(pos(a) ? a : 1, pos(b) ? b : 1);
+      var bar = function (y, v, c, n) { var w = pos(v) ? v / mx * 240 : 120; return '<text x="14" y="' + (y + 22) + '">' + n + '</text><rect x="54" y="' + y + '" width="' + w.toFixed(1) + '" height="32" rx="8" fill="' + c + '"' + (pos(v) ? '' : ' opacity=".3"') + '/><text class="v" x="' + (60 + w).toFixed(1) + '" y="' + (y + 22) + '" style="fill:' + c + '">' + (pos(v) ? T.f(v, 4) : '?') + '</text>'; };
+      var g = svgOpen(140) + bar(26, a, C.teal, '১ম') + bar(78, b, C.orange, '২য়') + '</svg>';
+      if (!isFinite(a) || !isFinite(b)) return { fig: g, res: '<div class="empty">দুটি হিসাব দিন।</div>' };
+      var d = Math.abs(a - b), ok = isFinite(t) ? d <= t + 1e-9 : null;
+      return { fig: g, top: 'ব্যবধান ' + T.f(d, 4), res: '<div class="lab">ব্যবধান</div><div class="big">' + T.f(d, 4) + ' <span>শতাংশ</span></div><div class="sub">= ' + T.f(d * 435.6, 2) + ' বর্গফুট</div>'
+        + (ok === null ? '' : '<div class="steps"><span class="' + (ok ? 'ok2">✓ গ্রহণযোগ্য সীমার মধ্যে' : 'bad2">✕ সীমার বেশি — আবার মিলিয়ে দেখুন') + '</span></div>') };
+    }
+  });
+  avgView(1); avgView(2);
+
+  /* ============ screens ============ */
+  var GROUPS = [['ক্ষেত্রফল — জনপ্রিয় পদ্ধতি', ['avg1', 'avg2', 'heron', 'tri']], ['জমির ভাগবণ্টন', ['div1', 'div2']], ['অন্যান্য আকার', ['rect', 'tbh', 'quad', 'trap', 'circle', 'ellipse', 'coord', 'off']], ['হিসাব যাচাই ও একক', ['conv', 'cmp']]];
+  var byId = {}; V.forEach(function (v) { byId[v.id] = v; });
+  var cur = null, HANDLES = [];
+  function home() {
+    cur = null;
+    app.innerHTML = GROUPS.map(function (g) {
+      return '<div class="grp">' + g[0] + '</div><div class="lgrid">' + g[1].map(function (id) { var v = byId[id]; return '<button type="button" class="lc" data-go="' + id + '" style="--g1:' + v.g1 + ';--g2:' + v.g2 + '"><span class="ic">' + icon(id) + '</span><span><b>' + v.t + '</b><small>' + v.s + '</small></span></button>'; }).join('') + '</div>';
+    }).join('') + '<div class="lnote">মাপ দিতে পারবেন ফুট-ইঞ্চিতে (থ্রী-থার্টি / ফুট স্কেল) অথবা চেইন-লিংকে (গান্টার / গুনিয়া / লিংক স্কেল) — হিসাবের পাতার উপরে বেছে নিন। নকশার বিন্দু টেনেও বাহু বদলানো যায়। দেওয়া মান ফোনে থেকে যায়।</div>';
+    window.scrollTo(0, 0);
+  }
+  function scaleBar() {
+    return '<div class="scale"><span>কোন স্কেলে<br>পরিমাপ করবেন?</span><select data-scale="1" aria-label="কোন স্কেলে পরিমাপ করবেন"><option value="ft"' + (LK() ? '' : ' selected') + '>থ্রী-থার্টি / ফুট স্কেল (ফুট-ইঞ্চি)</option><option value="lk"' + (LK() ? ' selected' : '') + '>গান্টার / গুনিয়া / লিংক স্কেল (চেইন-লিংক)</option></select></div>';
+  }
+  function open(id) {
+    var v = byId[id]; if (!v) return home(); cur = v;
+    app.innerHTML = '<div class="vh" style="--g1:' + v.g1 + ';--g2:' + v.g2 + '"><span class="ic">' + icon(v.id) + '</span><div><b>' + v.t + '</b><small>' + v.s + '</small></div><button type="button" class="rst" data-act="reset">↺ রিসেট</button></div>'
+      + (v.scale ? scaleBar() : '')
+      + '<div class="figc"><div class="fig-top"><span class="fig-cap"><i></i>জমির লাইভ নমুনা · বিন্দু টেনে বাহু বদলান</span><span class="fig-area" id="figArea">—</span></div><div class="fig" id="fig"></div></div>'
+      + '<div class="card"><div class="ttl">মাপ দিন' + (v.scale ? ' — ' + (LK() ? 'চেইন ও লিংকে' : 'ফুট ও ইঞ্চিতে') : '') + '</div><p class="hint" style="margin:-4px 0 10px">' + v.hint + (v.scale && LK() ? ' (১ চেইন = ১০০ লিংক = ৬৬ ফুট; শুধু লিংকে লিখতে চাইলে চেইনের ঘর খালি রাখুন।)' : '') + '</p>' + v.form() + '</div>'
+      + '<div class="rc" id="res"></div>';
+    var hd = document.querySelector('.top'); if (hd) app.querySelector('.figc').style.top = (hd.offsetHeight + 4) + 'px';
+    refresh(); window.scrollTo(0, 0);
+  }
+  /* coloured, draggable points on the drawing */
+  function handlesSvg(hs) {
+    if (!LASTM || !hs || !hs.length) return '';
+    return hs.map(function (h, i) { var q = LASTM(h.p); return '<g data-h="' + i + '"><circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="22" fill="transparent"/><circle class="hd" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="8" stroke="' + h.c + '"/></g>'; }).join('');
+  }
+  function refresh() {
+    if (!cur) return;
+    var o; LASTM = null;
+    try { o = cur.calc(); } catch (e) { o = { fig: '', res: '<div class="empty">হিসাবে সমস্যা — মাপগুলো দেখে নিন।</div>' }; if (window.console) console.warn(e); }
+    HANDLES = o.handles || [];
+    T.$('fig').innerHTML = (o.fig || '').replace(/<\/svg>$/, handlesSvg(HANDLES) + '</svg>');
+    T.$('figArea').textContent = o.top || (o.area > 0 ? shotok(o.area) : '—');
+    T.$('res').innerHTML = o.res;
+    if (o.after) o.after();
+  }
+  /* after a drag, put the new values into the boxes (except the one being typed in) */
+  function syncInputs() { app.querySelectorAll('[data-s]').forEach(function (el) { if (el === document.activeElement) return; var v = S[el.dataset.s]; v = v == null ? '' : String(v); if (el.value !== v) el.value = v; }); }
+  function route() { var id = (location.hash || '').replace(/^#/, ''); if (id && byId[id]) open(id); else home(); }
+
+  /* ============ dragging points on the drawing ============ */
+  var drag = null, raf = 0, lastPt = null;
+  function svgPoint(e) { var svg = T.$('fig') && T.$('fig').querySelector('svg'); if (!svg) return null; var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; var q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+  app.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest && e.target.closest('#fig [data-h]'); if (!t) return;
+    e.preventDefault(); drag = { i: +t.dataset.h }; FROZEN = LASTM; STRUCT = false;
+    try { T.$('fig').setPointerCapture(e.pointerId); } catch (x) {}
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  app.addEventListener('pointermove', function (e) {
+    if (!drag) return; e.preventDefault(); lastPt = svgPoint(e);
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0; if (!drag || !lastPt || !FROZEN) return;
+      var h = HANDLES[drag.i]; if (!h) return;
+      h.on(FROZEN.inv(lastPt[0], lastPt[1])); save(); syncInputs(); refresh();
+    });
+  });
+  function endDrag() {
+    if (!drag) return; drag = null; FROZEN = null; save();
+    if (STRUCT) { STRUCT = false; rerender(); } else refresh();
+  }
+  app.addEventListener('pointerup', endDrag); app.addEventListener('pointercancel', endDrag);
+  app.addEventListener('touchstart', function (e) { if (e.target.closest && e.target.closest('#fig [data-h]')) e.preventDefault(); }, { passive: false });
+
+  /* ============ typing & buttons ============ */
+  app.addEventListener('input', function (e) { var k = e.target.dataset && e.target.dataset.s; if (!k) return; S[k] = e.target.value; save(); refresh(); });
+  app.addEventListener('change', function (e) {
+    if (e.target.dataset && e.target.dataset.scale) { S.scale = e.target.value; save(); rerender(); return; }
+    var k = e.target.dataset && e.target.dataset.s; if (!k) return; S[k] = e.target.value; save();
+    if (cur && cur.id === 'conv' && k === 'bigha') rerender(); else refresh();
+  });
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.go) { location.hash = b.dataset.go; return; }
+    if (b.dataset.seg) { var sk = b.dataset.seg; S[sk] = b.dataset.v; save(); if (sk === 'd1side' || sk === 'd2dir' || /s\d+[mk]$/.test(sk)) { rerender(); return; } b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); refresh(); return; }
+    if (b.dataset.sign) { var p = b.dataset.sign.split(':'); S['hs' + p[0]] = p[1]; save(); b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); refresh(); return; }
+    if (b.dataset.addshare) { var pre = b.dataset.addshare; S[pre + 'N'] = Math.max(1, +S[pre + 'N'] || 1) + 1; save(); rerender(); return; }
+    if (b.dataset.delshare) {
+      var q = b.dataset.delshare.split(':'), pr = q[0], d = +q[1], n = Math.max(1, +S[pr + 'N'] || 1), F = ['n', 'q', 'u', 'm', 'k', 'pts', 'p1|f', 'p1|i', 'p1|c', 'p1|l', 'p2|f', 'p2|i', 'p2|c', 'p2|l'];
+      for (var j = d; j < n - 1; j++) F.forEach(function (f) { S[pr + 's' + j + f] = S[pr + 's' + (j + 1) + f]; });
+      F.forEach(function (f) { delete S[pr + 's' + (n - 1) + f]; }); S[pr + 'N'] = n - 1; save(); rerender(); return;
+    }
+    var act = b.dataset.act || '';
+    if (act === 'reset') {
+      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'সব মুছবেন? আবার চাপুন'; setTimeout(function () { if (b.isConnected) { b.classList.remove('sure'); b.textContent = '↺ রিসেট'; } }, 3500); return; }
+      var ks = {}; app.querySelectorAll('[data-s]').forEach(function (el) { ks[el.dataset.s] = 1; });
+      var base = Object.keys(ks).map(function (k) { return k.replace(/\|[ficl]$/, ''); });
+      Object.keys(S).forEach(function (k) { var kb = k.replace(/\|[ficl]$/, ''); if (ks[k] || base.indexOf(kb) >= 0 || (cur.keys && cur.keys.test(k))) delete S[k]; });
+      save(); open(cur.id); return;
+    }
+    if (act.indexOf('unfree:') === 0) { var z = act.split(':'); S[z[1] + 's' + z[2] + 'm'] = '0'; delete S[z[1] + 's' + z[2] + 'pts']; save(); rerender(); return; }
+    if (act === 'heronAdd') { S.heronN = Math.max(1, +S.heronN || 2) + 1; save(); rerender(); setTimeout(function () { var bx = app.querySelectorAll('[data-tri]'); bx[bx.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30); }
+    if (act === 'heronDel') { var n2 = Math.max(1, +S.heronN || 2); if (n2 > 1) { ['a', 'b', 'c'].forEach(function (x) { ['f', 'i', 'c', 'l'].forEach(function (u) { delete S['h' + (n2 - 1) + x + '|' + u]; }); }); delete S['hs' + (n2 - 1)]; S.heronN = n2 - 1; save(); rerender(); } }
+    if (act === 'heronClear') { Object.keys(S).forEach(function (k) { if (/^h\d+[abc]\|[ficl]$|^hs\d+$/.test(k)) delete S[k]; }); S.heronN = 2; save(); rerender(); }
+    if (act === 'triClear') { ['ta', 'tb', 'tc'].forEach(function (k) { ['f', 'i', 'c', 'l'].forEach(function (u) { delete S[k + '|' + u]; }); }); ['tA', 'tB', 'tC'].forEach(function (k) { delete S[k]; }); save(); rerender(); }
+  });
+  function rerender() { var y = window.scrollY; open(cur.id); window.scrollTo(0, y); }
+  window.addEventListener('hashchange', route);
+  route();
+  window.landCalc = { heron: heron, solveTri: solveTri, S: S };
+})();
+</script></body></html>

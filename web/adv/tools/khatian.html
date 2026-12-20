@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>খতিয়ান হিস্যা ক্যালকুলেটর</title><link rel="stylesheet" href="tool.css"><script src="tool.js"></script><script src="ratio.js"></script>
+<style>
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.g5 label{font-size:11.5px;color:var(--sub);font-weight:700;display:block;text-align:center;margin-bottom:3px}
+.g5 select{padding:8px 0;font-size:15px;font-weight:700;text-align:center;text-align-last:center;border:1.5px solid var(--c2,var(--line));background:var(--panel)}
+.sym{font-size:24px;font-weight:800;letter-spacing:1px;color:var(--brand)}
+.line{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.line:last-child{border:0}
+.sub{font-size:12px;color:var(--faint)}
+.pc{border:1.5px solid var(--c2);border-left:6px solid var(--c);background:var(--c1);border-radius:16px;padding:9px 9px 10px;margin-bottom:10px}
+.pc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pc-h input{flex:1;min-width:0;padding:8px 10px;font-weight:700;border:1.5px solid var(--c2);background:var(--panel)}
+.pc-h .x{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--bad);font-weight:800;flex:none}
+.pc .out{margin-top:8px;background:var(--panel);border-radius:12px;padding:8px 10px;border:1px solid var(--line)}
+.pc .out .v{font-size:19px;font-weight:800;color:var(--c)}
+.pc .ana{font-size:13px;color:var(--sub);font-weight:600;line-height:1.5}
+.pc .amt{display:flex;align-items:center;gap:8px}
+.pc .amt input{flex:1;min-width:0;padding:9px 10px;font-size:17px;font-weight:800;border:1.5px solid var(--c2);background:var(--panel)}
+.tot{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(20,184,166,.12),var(--panel));border:1.5px solid var(--brand);border-radius:14px;padding:8px 10px;margin-bottom:12px}
+.tot span{font-size:13px;font-weight:800;flex:none}
+.tot input{flex:1;min-width:0;padding:9px 10px;font-size:17px;font-weight:800}
+.tot select{width:auto;flex:none;padding:9px 6px;font-weight:700}
+.add{width:100%;border:2px dashed var(--brand);background:transparent;color:var(--brand);border-radius:14px;padding:10px;font-weight:800;font-size:14px;margin:2px 0 10px}
+.sumc{border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.7;background:var(--panel2);border:1px solid var(--line)}
+.sumc b{font-size:15px}
+.symtab{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.symtab td,.symtab th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:center}
+.symtab th{color:var(--sub);font-size:12px}
+.symtab td.s{font-size:19px;font-weight:800;color:var(--brand)}
+details.card summary{font-weight:800;cursor:pointer}
+.formula{font-size:13px;color:var(--sub);line-height:1.7;background:var(--panel2);border-radius:12px;padding:8px 10px;margin-top:8px}
+</style></head>
+<body><div class="wrap">
+<div class="tabs" id="tabs" role="tablist"><button data-tab="d">সাংকেতিক হিস্যা → জমি</button><button data-tab="e">জমি → সাংকেতিক হিস্যা</button><button data-tab="a">হিস্যা → আনা-গণ্ডা</button><button data-tab="b">আনা-গণ্ডা → হিস্যা</button></div>
+
+<section class="panel" id="tab-d"><div class="card"><h2>সাংকেতিক হিস্যা অনুসারে কে কতটুকু জমি পাবে</h2>
+<p class="hint" style="margin:-2px 0 10px">খতিয়ানের দাগের মোট জমি দিন, তারপর প্রত্যেক মালিকের আনা-গণ্ডা-কড়া-ক্রান্তি-তিল বেছে নিন। পাশে খতিয়ানের মতো সাংকেতিক চিহ্ন দেখাবে।</p>
+<div class="tot"><span>মোট জমি</span><input type="text" inputmode="decimal" id="dT" placeholder="যেমন ৩৩"><select id="dU"></select></div>
+<div id="dP"></div><button type="button" class="add" id="dAdd">+ আরেকজন মালিক যোগ করুন</button>
+<div id="dS"></div>
+<div class="formula">জমির পরিমাণ = মোট জমি × (আনা + গণ্ডা⁄২০ + কড়া⁄৮০ + ক্রান্তি⁄২৪০ + তিল⁄৪৮০০) ÷ ১৬</div>
+</div></section>
+
+<section class="panel" id="tab-e"><div class="card"><h2>জমির পরিমাণ অনুসারে সাংকেতিক হিস্যা কত</h2>
+<p class="hint" style="margin:-2px 0 10px">খতিয়ানের দাগের মোট জমি এবং প্রত্যেক মালিকের জমির পরিমাণ (একই এককে) দিন — আনা-গণ্ডা-কড়া-ক্রান্তি-তিল ও সাংকেতিক চিহ্ন বের হবে।</p>
+<div class="tot"><span>মোট জমি</span><input type="text" inputmode="decimal" id="eT" placeholder="যেমন ৩৩"><select id="eU"></select></div>
+<div id="eP"></div><button type="button" class="add" id="eAdd">+ আরেকজন মালিক যোগ করুন</button>
+<div id="eS"></div>
+</div></section>
+
+<section class="panel" id="tab-a"><div class="card"><h2>খতিয়ানের হিস্যা থেকে আনা-গণ্ডা</h2>
+<label class="f"><span>হিস্যা লিখুন</span><input type="text" id="a1" placeholder="যেমন ৩/১৬, ০.২৫, ২৫%"></label>
+<p class="hint">ভগ্নাংশ (১/৩), দশমিক (০.১৮৭৫) বা শতকরা (১২.৫%) — যেকোনোটি।</p>
+<label class="f"><span>দাগের মোট জমি (ঐচ্ছিক)</span><input type="text" inputmode="decimal" id="a2" placeholder="যেমন ৩৩"></label>
+<div class="res" id="ra"></div></div></section>
+
+<section class="panel" id="tab-b"><div class="card"><h2>আনা-গণ্ডা থেকে হিস্যা</h2>
+<div class="g5" id="bsel"></div>
+<label class="f" style="margin-top:10px"><span>দাগের মোট জমি (ঐচ্ছিক)</span><input type="text" inputmode="decimal" id="b2" placeholder="যেমন ৩৩"></label>
+<div class="res" id="rb"></div></div></section>
+
+<details class="card"><summary>আনা-গণ্ডা-কড়া-ক্রান্তি-তিলের সাংকেতিক চিহ্নের ছক</summary><div id="symTable"></div></details>
+<p class="hint">১ = ১৬ আনা (সম্পূর্ণ) · ১ আনা = ২০ গণ্ডা · ১ গণ্ডা = ৪ কড়া · ১ কড়া = ৩ ক্রান্তি · ১ ক্রান্তি = ২০ তিল। আনা না থাকলে গণ্ডা, কড়া বা ক্রান্তি প্রথমে এলে বাম পাশে একটি ইলেক চিহ্ন (') বসে।</p>
+</div>
+<script>
+T.top('খতিয়ান হিস্যা');T.tabs(T.$('tabs'));
+var Q=window.Q,R=Q.R;
+var UN=[['আনা',16],['গণ্ডা',20],['কড়া',4],['ক্রান্তি',3],['তিল',20]];
+var DEN=[16,320,1280,3840,76800];          // একটি এককের হিস্যা = 1/DEN
+/* সাংকেতিক চিহ্ন (খতিয়ানে যেমন লেখা হয়) */
+var ANNA=['','⁄','৵','৶','৷','৷⁄','৷৵','৷৶','৷৷','৷৷⁄','৷৷৵','৷৷৶','৸','৸⁄','৸৵','৸৶','১'];
+var KARA=['','৷','৷৷','৸'], KRANTI=['','৴','৴৴'], ILEK="'";
+function unitSym(i,k){if(!k)return '';if(i===0)return ANNA[k];if(i===2)return KARA[k];if(i===3)return KRANTI[k];return T.bn(k)}
+/* v = [আনা, গণ্ডা, কড়া, ক্রান্তি, তিল] → খতিয়ানের চিহ্ন; আনা না থাকলে প্রথম গণ্ডা/কড়া/ক্রান্তির আগে ইলেক */
+function symOf(v){var parts=[],first=true;for(var i=0;i<5;i++){if(!v[i])continue;var s=unitSym(i,v[i]);if(first&&!v[0]&&i>=1&&i<=3)s=ILEK+s;parts.push(s);first=false}return parts.length?parts.join(' '):'০'}
+function dec(s){s=T.en(String(s)).replace(/,/g,'').trim();if(!/^\d*\.?\d+$|^\d+\.?$/.test(s))return null;var p=s.split('.'),f=p[1]||'';return R(BigInt((p[0]||'0')+f),BigInt('1'+'0'.repeat(f.length)))}
+function share(s){s=T.en(String(s)).replace(/\s/g,'');if(!s)return null;var m;
+ if(m=s.match(/^(\d+)\/(\d+)$/)){if(BigInt(m[2])===0n)return null;return R(BigInt(m[1]),BigInt(m[2]))}
+ if(m=s.match(/^(.+)%$/)){var d=dec(m[1]);return d?Q.div(d,R(100)):null}
+ return dec(s)}
+function opts(i){var o='';for(var k=0;k<UN[i][1]+(i==0?1:0);k++){var sy=unitSym(i,k);o+='<option value="'+k+'">'+T.bn(k)+(k&&(i===0||i===2||i===3)?'  '+sy:'')+'</option>'}return o}
+function fillSel(box){box.innerHTML=UN.map(function(u,i){return '<div><label>'+u[0]+'</label><select data-i="'+i+'">'+opts(i)+'</select></div>'}).join('')}
+function selVal(box){var q=R(0);box.querySelectorAll('select').forEach(function(s){q=Q.add(q,R(+s.value,DEN[+s.dataset.i]))});return q}
+function decomp(q){ // হিস্যা -> আনা গণ্ডা কড়া ক্রান্তি তিল (+ভগ্নাংশ তিল)
+ var tot=Q.mul(q,R(76800)),n=tot.n/tot.d,rem=Q.sub(tot,R(n));
+ var sizes=[4800,240,60,20,1],out=[];sizes.forEach(function(sz){out.push(Number(n/BigInt(sz)));n=n%BigInt(sz)});
+ return {v:out,frac:Q.num(rem)}}
+function ana(q){var d=decomp(q),txt=[];UN.forEach(function(u,i){if(d.v[i]||i==0)txt.push(T.bn(d.v[i])+' '+u[0])});
+ var s2=txt.join(' ');if(d.frac>0.005)s2+=' + '+T.f(d.frac,2)+' তিল (ভগ্নাংশ)';return s2}
+function comp(q){var d=decomp(q);return d.v.map(function(x,i){return T.bn(x)+(i<4?'-':'')}).join('')}
+function info(q,land){var d=decomp(q);var h='<div class="sym">'+symOf(d.v)+(d.frac>0.005?' <span class="sub">+ভগ্নাংশ</span>':'')+'</div><div class="big" style="font-size:17px;line-height:1.5">'+ana(q)+'</div><div class="line" style="margin-top:8px"><span>ভগ্নাংশ</span><b>'+T.bn(Q.str(q))+'</b></div><div class="line"><span>শতকরা</span><b>'+T.f(Q.num(q)*100,4)+'%</b></div><div class="line"><span>দশমিক</span><b>'+T.f(Q.num(q),6)+'</b></div><div class="line"><span>আনা-গণ্ডা-কড়া-ক্রান্তি-তিল</span><b>'+comp(q)+'</b></div>';
+ if(land!=null&&isFinite(land))h+='<div class="line"><span>জমি</span><b>'+T.f(Q.num(q)*land,4)+'</b></div>';return h}
+function landOf(id){var v=T.num(T.$(id).value);return isFinite(v)?v:null}
+function ra(){var q=share(T.$('a1').value),o=T.$('ra');if(!q){o.innerHTML='<div class="empty">হিস্যা লিখুন</div>';return}if(Q.cmp(q,R(1))>0){o.innerHTML='<div class="warn">হিস্যা ১ (১৬ আনা) এর বেশি হতে পারে না।</div>';return}o.innerHTML=info(q,landOf('a2'))}
+function rb(){var q=selVal(T.$('bsel'));T.$('rb').innerHTML=Q.cmp(q,R(1))>0?'<div class="warn">হিস্যা ১৬ আনার বেশি হতে পারে না।</div>':info(q,landOf('b2'))}
+
+/* ---------- মালিকদের তালিকা (দুই নতুন হিসাব), মান ফোনে থাকে ---------- */
+var KEY='khatian.v1',S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var COL=['#14b8a6','#f59e0b','#6366f1','#ec4899','#22c55e','#0ea5e9','#ef4444','#a855f7'];
+function rgba(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+function cv(c){return '--c:'+c+';--c1:'+rgba(c,.07)+';--c2:'+rgba(c,.45)}
+var UNITS=['শতাংশ','একর','কাঠা','বর্গফুট','বিঘা','অযুতাংশ'];
+function unitSel(id,key){var b=T.$(id);b.innerHTML=UNITS.map(function(u,i){return '<option value="'+i+'"'+(String(S[key]||0)===String(i)?' selected':'')+'>'+u+'</option>'}).join('');b.addEventListener('change',function(){S[key]=b.value;save();draw()})}
+var esc=T.esc,NM=['করিম','রহিম','ফাতেমা','আয়েশা'];
+function people(p){if(!S[p])S[p]=[{n:'',v:[0,0,0,0,0],q:''}];return S[p]}
+function u(p){return UNITS[+(S[p+'U']||0)]}
+function cards(p){
+ var L=people(p),h='';
+ L.forEach(function(o,i){var c=COL[i%COL.length];
+  h+='<div class="pc" style="'+cv(c)+'"><div class="pc-h"><input type="text" data-p="'+p+'" data-i="'+i+'" data-k="n" value="'+esc(o.n)+'" placeholder="মালিকের নাম (যেমন '+NM[i%4]+')" aria-label="মালিকের নাম">'+(L.length>1?'<button type="button" class="x" data-del="'+p+':'+i+'" aria-label="মুছুন">✕</button>':'')+'</div>';
+  if(p==='d')h+='<div class="g5">'+UN.map(function(un,k){return '<div><label>'+un[0]+'</label><select data-p="d" data-i="'+i+'" data-k="v'+k+'" style="--c2:'+rgba(c,.45)+'">'+opts(k).replace('value="'+(o.v[k]||0)+'"','value="'+(o.v[k]||0)+'" selected')+'</select></div>'}).join('')+'</div>';
+  else h+='<div class="amt"><input type="text" inputmode="decimal" data-p="e" data-i="'+i+'" data-k="q" value="'+esc(o.q)+'" placeholder="তার জমির পরিমাণ" aria-label="জমির পরিমাণ"><b class="sub" data-unit="1">'+u('e')+'</b></div>';
+  h+='<div class="out" data-out="'+p+i+'"></div></div>'});
+ T.$(p+'P').innerHTML=h}
+function hisyaOf(v){var q=R(0);v.forEach(function(x,k){q=Q.add(q,R(+x||0,DEN[k]))});return q}
+function draw(){
+ // সাংকেতিক হিস্যা → জমি
+ var T1=dec(T.$('dT').value),sum=R(0),L=people('d');
+ L.forEach(function(o,i){var q=hisyaOf(o.v),d=decomp(q);sum=Q.add(sum,q);var el=document.querySelector('[data-out="d'+i+'"]');if(!el)return;
+  el.innerHTML='<div class="sym" style="color:var(--c)">'+symOf(d.v)+'</div><div class="ana">'+ana(q)+' = মোট জমির '+T.bn(Q.str(q))+' অংশ</div>'
+   +(T1?'<div class="v">'+T.f(Q.num(Q.mul(q,T1)),4)+' '+u('d')+'</div>':'<div class="sub">মোট জমি দিলে তার জমির পরিমাণ দেখাবে</div>')});
+ var over=Q.cmp(sum,R(1))>0,rest=Q.sub(R(1),sum);
+ T.$('dS').innerHTML='<div class="sumc">মোট হিস্যা: <b>'+symOf(decomp(sum).v)+'</b> ('+ana(sum)+')'+(T1?' = <b>'+T.f(Q.num(Q.mul(sum,T1)),4)+' '+u('d')+'</b>':'')
+  +(over?'<div class="warn" style="margin:8px 0 0">সবার হিস্যা মিলে ১৬ আনার বেশি হয়েছে — খতিয়ান আবার দেখুন।</div>':(Q.isZero(rest)?'<br><span style="color:var(--ok);font-weight:700">✓ পুরো ১৬ আনা ভাগ হয়েছে</span>':'<br>বাকি: '+symOf(decomp(rest).v)+' ('+ana(rest)+')'+(T1?' = '+T.f(Q.num(Q.mul(rest,T1)),4)+' '+u('d'):'')))+'</div>';
+ // জমি → সাংকেতিক হিস্যা
+ var T2=dec(T.$('eT').value),s2=R(0),L2=people('e'),land=0;
+ L2.forEach(function(o,i){var el=document.querySelector('[data-out="e'+i+'"]');if(!el)return;var p=dec(o.q);
+  if(!T2||Q.isZero(T2)){el.innerHTML='<div class="sub">মোট জমি দিন</div>';return}
+  if(!p){el.innerHTML='<div class="sub">তার জমির পরিমাণ দিন</div>';return}
+  var q=Q.div(p,T2),d=decomp(q);s2=Q.add(s2,q);land+=Q.num(p);
+  el.innerHTML=Q.cmp(q,R(1))>0?'<div class="warn" style="margin:0">মোট জমির চেয়ে বেশি</div>':'<div class="sym" style="color:var(--c)">'+symOf(d.v)+(d.frac>0.005?' <span class="sub">+'+T.f(d.frac,2)+' তিল</span>':'')+'</div><div class="ana">'+ana(q)+'</div><div class="sub">ভগ্নাংশ '+T.bn(Q.str(q))+' · '+T.f(Q.num(q)*100,4)+'%</div>'});
+ T.$('eS').innerHTML=T2&&!Q.isZero(s2)?'<div class="sumc">সবার মোট: <b>'+symOf(decomp(s2).v)+'</b> ('+ana(s2)+') = '+T.f(land,4)+' '+u('e')+(Q.cmp(s2,R(1))>0?'<div class="warn" style="margin:8px 0 0">সবার জমি মিলে মোট জমির চেয়ে বেশি।</div>':'')+'</div>':'';
+}
+function render(){cards('d');cards('e');draw()}
+document.addEventListener('input',function(e){var t=e.target,p=t.dataset&&t.dataset.p;if(!p)return;var o=people(p)[+t.dataset.i],k=t.dataset.k;if(k==='n')o.n=t.value;else if(k==='q')o.q=t.value;save();draw()});
+document.addEventListener('change',function(e){var t=e.target,p=t.dataset&&t.dataset.p;if(!p||!/^v\d$/.test(t.dataset.k||''))return;people(p)[+t.dataset.i].v[+t.dataset.k.slice(1)]=+t.value;save();draw()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
+ if(b.id==='dAdd'||b.id==='eAdd'){var p=b.id[0];people(p).push({n:'',v:[0,0,0,0,0],q:''});save();render();return}
+ if(b.dataset.del){var x=b.dataset.del.split(':');people(x[0]).splice(+x[1],1);save();render()}});
+['dT','eT'].forEach(function(id){var k=id;if(S[k]!=null)T.$(id).value=S[k];T.$(id).addEventListener('input',function(){S[k]=T.$(id).value;save();draw()})});
+unitSel('dU','dU');unitSel('eU','eU');T.$('eU').addEventListener('change',function(){render()});
+
+/* চিহ্নের ছক */
+(function(){var h='<table class="symtab"><tr><th>আনা</th><th>চিহ্ন</th><th>আনা</th><th>চিহ্ন</th></tr>';for(var k=1;k<=8;k++)h+='<tr><td>'+T.bn(k)+' আনা</td><td class="s">'+ANNA[k]+'</td><td>'+T.bn(k+8)+' আনা</td><td class="s">'+ANNA[k+8]+'</td></tr>';
+ h+='</table><table class="symtab" style="margin-top:10px"><tr><th>কড়া</th><th>চিহ্ন</th><th>ক্রান্তি</th><th>চিহ্ন</th></tr><tr><td>১ কড়া</td><td class="s">৷</td><td>১ ক্রান্তি</td><td class="s">৴</td></tr><tr><td>২ কড়া</td><td class="s">৷৷</td><td>২ ক্রান্তি</td><td class="s">৴৴</td></tr><tr><td>৩ কড়া</td><td class="s">৸</td><td>৩ ক্রান্তি</td><td>= ১ কড়া</td></tr></table>'
+ +'<p class="hint">গণ্ডা ও তিল সাধারণ সংখ্যায় লেখা হয় (১–১৯)। ২০ গণ্ডা = ১ আনা (⁄), ২০ তিল = ১ ক্রান্তি (৴), ৪ কড়া = ১ গণ্ডা। আনা না থাকলে গণ্ডা, কড়া বা ক্রান্তি প্রথমে এলে বাম পাশে ইলেক (\') বসে — যেমন \'৫ = ৫ গণ্ডা।</p>';
+ T.$('symTable').innerHTML=h})();
+
+fillSel(T.$('bsel'));
+['a1','a2'].forEach(function(i){T.$(i).addEventListener('input',ra)});T.$('bsel').addEventListener('change',rb);T.$('b2').addEventListener('input',rb);
+ra();rb();render();
+window.khatian={share:share,ana:ana,decomp:decomp,comp:comp,symOf:symOf};
+</script></body></html>

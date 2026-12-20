@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>মুসলিম উত্তরাধিকার ক্যালকুলেটর</title><link rel="stylesheet" href="tool.css"><script src="tool.js"></script><script src="ratio.js"></script><script src="muslim-calc.js"></script>
+<style>.cnt{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.cnt:last-child{border:0}.cnt span{flex:1;font-size:14px}.cnt input{width:68px;text-align:center}.sub{font-size:12px;color:var(--faint)}.grp h2{margin-bottom:2px}</style></head>
+<body>
+<div class="wrap">
+  <div class="warn" data-en="General calculation under Hanafi Faraid and Bangladesh law (Muslim Family Laws Ordinance 1961, s.4). Calculate on the <b>net estate</b> after debts, dower, bequest (up to one-third) and funeral costs. In complex cases consult a learned lawyer/scholar.">হানাফি ফারায়েজ ও বাংলাদেশের আইন (মুসলিম পারিবারিক আইন অধ্যাদেশ ১৯৬১, ধারা ৪) অনুযায়ী সাধারণ হিসাব। দেনা, দেনমোহর, অসিয়ত (এক-তৃতীয়াংশ পর্যন্ত) ও দাফনের খরচ বাদ দেওয়ার পর <b>নিট সম্পদ</b>ের ওপর হিসাব করুন। জটিল ক্ষেত্রে বিজ্ঞ আইনজীবী/আলেমের পরামর্শ নিন।</div>
+
+  <div class="card"><h2>মৃত ব্যক্তি</h2>
+    <div class="tabs" id="sx"><button data-v="m" aria-selected="true">পুরুষ</button><button data-v="f" aria-selected="false">নারী</button></div>
+    <div class="row"><label class="f"><span>নিট সম্পদ (ঐচ্ছিক)</span><input type="text" inputmode="decimal" id="est" placeholder="যেমন ১২০০০০০"></label><label class="f"><span>একক</span><select id="eu"><option>টাকা</option><option>শতাংশ জমি</option><option>কাঠা</option><option>একর</option></select></label></div>
+  </div>
+
+  <div class="card grp"><h2>স্বামী / স্ত্রী</h2><div id="g-sp"></div></div>
+  <div class="card grp"><h2>সন্তান</h2><div id="g-ch"></div>
+    <div class="sub" style="margin-top:8px">পিতা/মাতার জীবদ্দশায় মারা যাওয়া ছেলে-মেয়ের সন্তান থাকলে (অধ্যাদেশ ধারা ৪) নিচে যোগ করুন।</div>
+    <div id="pl"></div>
+    <div class="btns"><button class="btn ghost sm" id="addPS">+ মৃত পুত্রের সন্তান</button><button class="btn ghost sm" id="addPD">+ মৃত কন্যার সন্তান</button></div></div>
+  <div class="card grp"><h2>পিতা-মাতা ও উর্ধ্বতন</h2><div id="g-up"></div></div>
+  <div class="card grp"><h2>ভাই-বোন</h2><div id="g-sib"></div></div>
+  <div class="card grp"><h2>অন্যান্য আসাবা</h2><div id="g-ot"></div></div>
+
+  <div class="card"><h2>ফলাফল</h2><div id="out"></div></div>
+</div>
+<script>
+(function () {
+  T.top('মুসলিম উত্তরাধিকার');
+  var sex = 'm';
+  var G = {
+    'g-sp': [['husband', 'স্বামী', 'f', 1], ['wives', 'স্ত্রী (একাধিক হলে সংখ্যা)', 'm', 4]],
+    'g-ch': [['sons', 'জীবিত পুত্র'], ['daughters', 'জীবিত কন্যা']],
+    'g-up': [['father', 'পিতা', 0, 1], ['mother', 'মাতা', 0, 1], ['grandfather', 'পিতামহ (দাদা)', 0, 1], ['gmP', 'পিতামহী (দাদি)', 0, 1], ['gmM', 'মাতামহী (নানি)', 0, 1]],
+    'g-sib': [['fb', 'সহোদর ভাই'], ['fs', 'সহোদরা বোন'], ['cb', 'বৈমাত্রেয় ভাই (পিতা এক, মাতা ভিন্ন)'], ['cs', 'বৈমাত্রেয় বোন'], ['ub', 'বৈপিত্রেয় ভাই (মাতা এক, পিতা ভিন্ন)'], ['us', 'বৈপিত্রেয় বোন']],
+    'g-ot': [['nephews', 'সহোদর ভাইয়ের পুত্র'], ['uncles', 'চাচা (পিতার সহোদর ভাই)']]
+  };
+  Object.keys(G).forEach(function (g) {
+    T.$(g).innerHTML = G[g].map(function (r) { return '<div class="cnt" data-only="' + (r[2] || '') + '"><span>' + r[1] + '</span><input type="text" inputmode="numeric" data-k="' + r[0] + '" value="0"></div>'; }).join('');
+  });
+  var lines = [];
+  function drawLines() {
+    T.$('pl').innerHTML = lines.map(function (l, i) {
+      return '<div class="cnt"><span>' + (l.t === 'S' ? 'মৃত পুত্রের' : 'মৃত কন্যার') + ' সন্তান</span><input type="text" inputmode="numeric" data-l="' + i + '" data-f="sons" value="' + l.sons + '" title="পুত্র" style="width:54px"><input type="text" inputmode="numeric" data-l="' + i + '" data-f="daughters" value="' + l.daughters + '" title="কন্যা" style="width:54px"><button class="btn ghost sm" data-rm="' + i + '">✕</button></div><div class="sub" style="margin:-2px 0 4px">বাম ঘরে পুত্র, ডান ঘরে কন্যার সংখ্যা</div>';
+    }).join('');
+  }
+  T.$('addPS').addEventListener('click', function () { lines.push({ t: 'S', sons: 1, daughters: 0 }); drawLines(); run(); });
+  T.$('addPD').addEventListener('click', function () { lines.push({ t: 'D', sons: 0, daughters: 1 }); drawLines(); run(); });
+  T.$('pl').addEventListener('input', function (e) { var i = e.target.dataset.l; if (i == null) return; lines[+i][e.target.dataset.f] = Math.max(0, parseInt(T.en(e.target.value), 10) || 0); run(); });
+  T.$('pl').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; lines.splice(+b.dataset.rm, 1); drawLines(); run(); });
+  T.$('sx').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; sex = b.dataset.v; T.$('sx').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); run(); });
+  document.addEventListener('input', function (e) { if (e.target.dataset.k || e.target.id === 'est' || e.target.id === 'eu') run(); });
+
+  function F(x) { return T.bn(Q.str(x).replace('/', '/')); }
+  function run() {
+    document.querySelectorAll('.cnt[data-only]').forEach(function (d) { d.style.display = (d.dataset.only && d.dataset.only !== sex) ? 'none' : ''; });
+    var h = { sex: sex, predSons: lines.filter(function (l) { return l.t === 'S'; }), predDaughters: lines.filter(function (l) { return l.t === 'D'; }) };
+    document.querySelectorAll('[data-k]').forEach(function (i) { h[i.dataset.k] = Math.max(0, parseInt(T.en(i.value), 10) || 0); });
+    var r = muslimCalc(h), est = T.num(T.$('est').value), unit = T.$('eu').value, out = T.$('out');
+    if (!r.rows.length) { out.innerHTML = '<div class="empty">ওয়ারিশ বেছে নিন।</div>'; return; }
+    var money = function (q) { return isFinite(est) ? T.f(Q.num(q) * est, unit === 'টাকা' ? 0 : 4) + ' ' + (unit === 'টাকা' ? 'টাকা' : unit) : ''; };
+    var h2 = '<table><thead><tr><th>ওয়ারিশ</th><th class="n">মোট অংশ</th><th class="n">জনপ্রতি</th></tr></thead><tbody>';
+    r.rows.forEach(function (x) {
+      h2 += '<tr><td><b>' + T.esc(x.label) + '</b>' + (x.count > 1 ? ' <span class="tag">' + T.bn(x.count) + ' জন</span>' : '') + '<div class="sub">' + T.esc(x.kind) + (x.note ? ' · ' + T.esc(x.note) : '') + '</div></td>' +
+        '<td class="n"><b>' + F(x.total) + '</b><div class="sub">' + T.f(Q.num(x.total) * 100, 3) + '%' + (isFinite(est) ? '<br>' + money(x.total) : '') + '</div></td>' +
+        '<td class="n">' + (x.count > 1 ? '<b>' + F(x.each) + '</b><div class="sub">' + T.f(Q.num(x.each) * 100, 3) + '%' + (isFinite(est) ? '<br>' + money(x.each) : '') + '</div>' : '—') + '</td></tr>';
+    });
+    h2 += '</tbody></table>';
+    if (r.blocked.length) h2 += '<div style="margin-top:10px"><b>বঞ্চিত / কিছু পাবেন না:</b><ul class="sub" style="margin:4px 0 0 18px">' + r.blocked.map(function (b) { return '<li>' + T.esc(b.label) + ' — ' + T.esc(b.why) + '</li>'; }).join('') + '</ul></div>';
+    r.notes.forEach(function (n) { h2 += '<div class="warn" style="margin:10px 0 0">' + T.esc(n) + '</div>'; });
+    out.innerHTML = h2;
+  }
+  run();
+})();
+</script><script src="notice.js"></script><script>Notice({ icon: '⚠️', colors: ['#0f766e', '#d97706'], title: 'বিশেষ সতর্কতা', body: 'এই মুসলিম উত্তরাধিকার ক্যালকুলেশনগুলো এখনো <b>পর্যালোচনাধীন এবং ডেভেলপিং পর্যায়ে</b> আছে। ফলাফলের উপর ভিত্তি করে কোনো সিদ্ধান্ত নিলে তা <b>নিজ দায়িত্বে</b> গ্রহণ করুন এবং মূল আইন, ফারায়েজের নিয়ম ও বিজ্ঞ আইনজীবীর সঙ্গে মিলিয়ে নিন।', close: 'বুঝেছি' });</script></body></html>
