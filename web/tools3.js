@@ -100,6 +100,23 @@
       h('p', { class: 'note' }, 'হেডারের নাম-ঠিকানা "রিপোর্টের হেডার" টুল থেকে বসে।')];
   });
 
+
+  /* ================= ব্যাকআপ ও রিস্টোর ================= */
+  const BK = k => k.indexOf('bhumi_') === 0 && k !== 'bhumi_session_v1' && k !== 'bhumi_guest_v1';
+  function collect() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BK(k)) o[k] = localStorage.getItem(k); } return o; }
+  const hasData = () => Object.keys(collect()).filter(k => k !== 'bhumi_prefs_v1').some(k => { const v = collect()[k]; return v && v !== '[]' && v !== '{}'; });
+  tool('backup', '💾', 'ব্যাকআপ ও রিস্টোর', 'সব প্রজেক্ট ও ডাটা সংরক্ষণ', G3, () => {
+    const out = h('div'), imp = h('textarea', { rows: 3, placeholder: 'ব্যাকআপ JSON এখানে পেস্ট করুন' }), fin = h('input', { type: 'file', accept: '.json,application/json', onchange(e) { const f = e.target.files[0]; if (f) f.text().then(t => (imp.value = t)); } });
+    const last = prefs.lastBackup ? new Date(prefs.lastBackup).toLocaleString('bn-BD') : 'এখনো নেওয়া হয়নি';
+    return [panel(h('b', {}, 'আপনার ডাটা এই ফোনে আছে'), h('p', { class: 'note' }, 'লগইন ছাড়া কাজ করলেও সব প্রজেক্ট ও হিসাব এই ফোনে থেকে যায়, অ্যাপ আনইনস্টল না করা পর্যন্ত। আনইনস্টল করলে মুছে যায়।'), h('p', { class: 'note' }, 'শেষ ব্যাকআপ: ' + last),
+      act('ব্যাকআপ ফাইল সেভ করুন', () => { SH.saveFile('bd-land-solution-backup.json', 'application/json', JSON.stringify({ app: 'BD Land Solution', v: 1, date: new Date().toISOString(), data: collect() })); prefs.lastBackup = Date.now(); savePrefs(); }, 'sec2')),
+      panel(h('b', {}, 'ব্যাকআপ ফেরত আনুন'), fin, imp, act('রিস্টোর (বর্তমান ডাটা বদলে যাবে)', () => { try { const o = JSON.parse(imp.value); if (!o.data || o.app !== 'BD Land Solution') throw 0; if (!confirm('বর্তমান সব প্রজেক্ট ও ডাটা এই ব্যাকআপ দিয়ে বদলে যাবে। চালিয়ে যাবেন?')) return; Object.keys(o.data).filter(BK).forEach(k => localStorage.setItem(k, o.data[k])); alert('রিস্টোর হয়েছে। অ্যাপ নতুন করে খুলছি।'); location.reload(); } catch (e) { alert('ব্যাকআপ ফাইলটি ঠিক নয়'); } }), out),
+      h('div', { class: 'panel warn' }, h('b', {}, 'আনইনস্টলের আগে'), h('p', { class: 'note' }, 'অ্যান্ড্রয়েড আনইনস্টলের মুহূর্তে অ্যাপকে প্রশ্ন করতে দেয় না। তাই আনইনস্টলের আগে এখান থেকে ব্যাকআপ ফাইল সেভ করে রাখুন (Drive বা ফাইলে)। নতুন করে ইনস্টল করে এখান থেকে ফেরত আনুন। এছাড়া ফোনের গুগল ব্যাকআপ চালু থাকলে ইনস্টলের পর অনেক সময় ডাটা নিজেই ফিরে আসে, তবে এর ওপর পুরো ভরসা করবেন না।'))];
+  });
+  // হোমে ব্যাকআপ স্মরণ
+  const remind = () => { if (!hasData()) return; const last = prefs.lastBackup || 0; if (Date.now() - last < 7 * 864e5) return; const app = document.getElementById('app'); app.prepend(h('div', { class: 'panel warn' }, h('b', {}, 'ব্যাকআপ নেবেন?'), h('p', { class: 'note' }, 'আপনার প্রজেক্ট ও হিসাব এই ফোনেই আছে। আনইনস্টল করলে মুছে যায়। ভবিষ্যতে ব্যবহারের জন্য এখনই সংরক্ষণ করে রাখুন।'), h('div', { class: 'row' }, act('এখনই ব্যাকআপ', () => U.open('backup')), act('পরে', () => { prefs.lastBackup = Date.now() - 6 * 864e5; savePrefs(); app.firstChild.remove(); }, 'sec2')))); };
+  U.setHomeHook(remind);
+
   /* ================= ডার্ক মোড ================= */
   const hd = document.querySelector('header'), db = h('button', { id: 'darkBtn', title: 'ডার্ক মোড' }, '🌙');
   const applyDark = () => { document.body.classList.toggle('dark', !!prefs.dark); db.textContent = prefs.dark ? '☀️' : '🌙'; };

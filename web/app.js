@@ -197,11 +197,13 @@
   function home() {
     $title.textContent = 'BD Land Solution'; $app.replaceChildren();
     const groups = {}; TOOLS.forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
+    if (homeHook) homeHook();
     Object.keys(groups).forEach(g => {
       $app.append(h('div', { class: 'sec' }, g));
       $app.append(h('div', { class: 'grid' }, groups[g].map(t => h('button', { class: 'tile', onclick() { open(t.id); } }, h('span', { class: 'ic' }, t.icon), h('b', {}, t.name), h('small', {}, t.sub)))));
     });
   }
+  let homeHook = null;
   function open(id) {
     const t = TOOLS.find(x => x.id === id); $title.textContent = t.name; $app.replaceChildren(h('button', { class: 'back', onclick: home }, '← সব টুল'), ...t.build()); window.scrollTo(0, 0);
   }
@@ -210,22 +212,25 @@
   function loginView(msg) {
     $user.hidden = true; $title.textContent = 'BD Land Solution';
     const u = h('input', { type: 'text', autocomplete: 'username', placeholder: 'ইমেইল বা ইউজারনেম' }), p = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'পাসওয়ার্ড' }), err = h('div', { class: 'err' }, msg || '');
-    const btn = h('button', { class: 'btn', onclick: go }, 'লগইন');
+    const btn = h('button', { class: 'btn', onclick: go }, 'লগইন'), guest = h('button', { class: 'btn sec2', onclick() { try { localStorage.setItem('bhumi_guest_v1', '1'); } catch (e) {} start(); } }, 'লগইন ছাড়াই ব্যবহার করুন');
     async function go() {
       err.textContent = ''; if (!u.value.trim() || !p.value) { err.textContent = 'ইমেইল ও পাসওয়ার্ড দিন'; return; }
       btn.disabled = true; btn.textContent = 'অপেক্ষা করুন…';
       try { await Auth.login(u.value.trim(), p.value); p.value = ''; start(); } catch (e) { err.textContent = e.message === 'Failed to fetch' ? 'ইন্টারনেট সংযোগ নেই। প্রথমবার লগইনে নেট লাগে।' : e.message; btn.disabled = false; btn.textContent = 'লগইন'; }
     }
     p.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    $app.replaceChildren(h('div', { class: 'lockbox' }, panel(h('h2', {}, 'স্বাগতম'), h('p', { class: 'note' }, 'Law Academy BD (lawacademybd.com) অ্যাকাউন্ট দিয়ে লগইন করুন। অ্যাপটি সম্পূর্ণ ফ্রি।'), h('label', {}, 'ইমেইল / ইউজারনেম'), u, h('label', {}, 'পাসওয়ার্ড'), p, btn, err,
+    $app.replaceChildren(h('div', { class: 'lockbox' }, panel(h('h2', {}, 'স্বাগতম'), h('p', { class: 'note' }, 'Law Academy BD (lawacademybd.com) অ্যাকাউন্ট দিয়ে লগইন করুন। অ্যাপটি সম্পূর্ণ ফ্রি।'), h('label', {}, 'ইমেইল / ইউজারনেম'), u, h('label', {}, 'পাসওয়ার্ড'), p, btn, err, guest, h('p', { class: 'note' }, 'লগইন ছাড়াও সব টুল চলে। আপনার কাজ এই ফোনেই থাকে, অ্যাপ আনইনস্টল না করা পর্যন্ত।'),
       h('p', { class: 'note' }, h('a', { href: Auth.registerUrl, target: '_blank', rel: 'noopener' }, 'নতুন অ্যাকাউন্ট খুলুন'), '  ·  ', h('a', { href: Auth.resetUrl, target: '_blank', rel: 'noopener' }, 'পাসওয়ার্ড ভুলে গেছেন?')))));
   }
   function start() {
-    const s = Auth.current(); if (!s) return loginView();
-    $user.hidden = false; $user.textContent = (s.name || 'আমি') + ' ⎋'; $user.onclick = () => { if (confirm('লগআউট করবেন?')) { Auth.logout(); loginView(); } };
+    const s = Auth.current(); let guest = false; try { guest = localStorage.getItem('bhumi_guest_v1') === '1'; } catch (e) {}
+    if (!s && !guest) return loginView();
+    $user.hidden = false;
+    if (!s) { $user.textContent = 'লগইন'; $user.onclick = () => { try { localStorage.removeItem('bhumi_guest_v1'); } catch (e) {} loginView(); }; home(); return; }
+    $user.textContent = (s.name || 'আমি') + ' ⎋'; $user.onclick = () => { if (confirm('লগআউট করবেন? আপনার সেভ করা কাজ ফোনে থাকবে।')) { Auth.logout(); try { localStorage.setItem('bhumi_guest_v1', '1'); } catch (e) {} start(); } };
     home();
-    Auth.revalidate().then(r => { if (!r) loginView('সেশনের মেয়াদ শেষ, আবার লগইন করুন'); });
+    Auth.revalidate().then(r => { if (!r) { try { localStorage.setItem('bhumi_guest_v1', '1'); } catch (e) {} start(); } });
   }
-  window.BhumiUI = { h, field, unitSelect, table, areaRows, runner, need, num, bn, panel, tool, prefs, savePrefs, home, open };
+  window.BhumiUI = { setHomeHook(f) { homeHook = f; }, h, field, unitSelect, table, areaRows, runner, need, num, bn, panel, tool, prefs, savePrefs, home, open };
   window.addEventListener('load', start);
 })();
