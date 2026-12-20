@@ -36,7 +36,7 @@
 
   /* ---------- টুলগুলো ---------- */
   const TOOLS = [];
-  function tool(id, icon, name, sub, group, build) { TOOLS.push({ id, icon, name, sub, group, build }); }
+  function tool(id, icon, name, sub, group, build) { const i = TOOLS.findIndex(t => t.id === id); const o = { id, icon, name, sub, group, build }; if (i >= 0) TOOLS[i] = o; else TOOLS.push(o); }
 
   tool('unit', '🔁', 'একক রূপান্তর', 'শতক · কাঠা · বিঘা · একর', 'ক্যালকুলেটর', () => {
     const v = field('পরিমাণ (১/২, ২ ১/২ও চলবে)', { placeholder: '5' }), u = unitSelect('shotok'), out = h('div');

@@ -45,6 +45,26 @@ body.dark{--bg:#10171a;--card:#19242a;--ink:#e6efec;--mut:#9fb0aa;--line:#2c3b41
 body.dark header{background:#0b3d34}
 body.dark .tile,body.dark .panel{background:var(--card)}
 .psec{margin-bottom:16px;break-inside:avoid}
+.qtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.qtabs::-webkit-scrollbar{display:none}
+.qtab{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:7px 14px 7px 8px;font:inherit;font-size:14px}
+.qtab i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--mut);display:grid;place-items:center;font-size:12px;font-weight:700}
+.qtab.on{background:var(--pri);color:#fff;border-color:var(--pri)}.qtab.on i{background:rgba(255,255,255,.25);color:#fff}
+.qtab.done i{background:var(--ok);color:#fff}
+.qmsg{background:#e9f4f1;color:var(--pri);border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+body.dark .qmsg{background:#15332d}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qbadge{background:#e3f6ec;color:var(--ok);border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700}
+.qcv{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.qh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.qn{background:var(--bg);border-radius:8px;padding:2px 8px;font-size:12px;color:var(--mut)}
+.qhint{background:#eef3ff;border-radius:12px;padding:10px;font-size:13px;margin-bottom:10px}
+body.dark .qhint{background:#1c2740}
+.qprog{background:#eef9fb;border-radius:12px;padding:8px 10px;margin:10px 0;font-size:12px;color:var(--mut)}
+body.dark .qprog{background:#16292f}
+.qbar{height:8px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden}.qbar i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s}
+.qm{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;margin:8px 0;font:inherit}
+.qm small{display:block;color:var(--mut);margin-top:3px;font-size:12px;line-height:1.5}
+.qm.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
 a{color:var(--pri)}
 .cv{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:12px}
 .cvwrap{overflow:auto;max-height:70vh}
@@ -74,5 +94,6 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="app.js"></script>
 <script src="tools2.js"></script>
 <script src="tools3.js"></script>
+<script src="tools4.js"></script>
 </body>
 </html>
