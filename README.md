@@ -1,4 +1,4 @@
-# BD Land Solution — ভূমি টুলকিট
+# BD Land Solution
 
 জমি মাপা, ভাগ-বন্টন ও হিসাবের ফ্রি Android অ্যাপ। লগইন Law Academy BD (lawacademybd.com) ইউজারদের সাথে যুক্ত।
 

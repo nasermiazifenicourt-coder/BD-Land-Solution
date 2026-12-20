@@ -195,7 +195,7 @@
 
   /* ---------- নেভিগেশন ---------- */
   function home() {
-    $title.textContent = 'ভূমি টুলকিট'; $app.replaceChildren();
+    $title.textContent = 'BD Land Solution'; $app.replaceChildren();
     const groups = {}; TOOLS.forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
     Object.keys(groups).forEach(g => {
       $app.append(h('div', { class: 'sec' }, g));
@@ -209,7 +209,7 @@
 
   /* ---------- লগইন ---------- */
   function loginView(msg) {
-    $user.hidden = true; $title.textContent = 'ভূমি টুলকিট';
+    $user.hidden = true; $title.textContent = 'BD Land Solution';
     const u = h('input', { type: 'text', autocomplete: 'username', placeholder: 'ইমেইল বা ইউজারনেম' }), p = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'পাসওয়ার্ড' }), err = h('div', { class: 'err' }, msg || '');
     const btn = h('button', { class: 'btn', onclick: go }, 'লগইন');
     async function go() {
