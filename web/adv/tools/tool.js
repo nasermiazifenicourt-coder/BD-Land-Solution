@@ -15,12 +15,12 @@
     f: function (n, d) { if (!isFinite(n)) return '—'; d = d == null ? 2 : d; var s = (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, ''); return T.bn(s); },
     /* money with Indian-style grouping: ১,২৩,৪৫৬ */
     tk: function (n) { n = Math.round(n); var s = String(Math.abs(n)), last = s.slice(-3), rest = s.slice(0, -3); if (rest) last = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last; return T.bn((n < 0 ? '-' : '') + last); },
-    back: function () { if (window.parent !== window) { parent.postMessage('adv-back', '*'); return; } if (history.length > 1) history.back(); else location.href = '../hub/index.html'; },
+    back: function () { if (history.length > 1) history.back(); else location.href = '../hub/index.html'; },
     top: function (title) {
       var en = window.I18N && I18N.lang === 'en';
-      var h = document.createElement('header'); h.className = 'top'; if (window.parent !== window) h.style.display = 'none';
+      var h = document.createElement('header'); h.className = 'top';
       h.innerHTML = '<button class="bk" aria-label="Back" onclick="T.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>'
-        + '<div class="tt"><h1>' + T.esc(title) + '</h1><p class="nolang">' + (en ? 'Advocate Assistant' : 'অ্যাডভোকেট অ্যাসিস্ট্যান্ট · Advocate Assistant') + '</p></div>'
+        + '<div class="tt"><h1>' + T.esc(title) + '</h1><p class="nolang">' + (en ? 'Advocate Assistant' : 'BD Land Solution') + '</p></div>'
         + '<button class="lg nolang" aria-label="Language" onclick="I18N.toggle()">' + (en ? 'বাংলা' : 'EN') + '</button>'
         + '<div class="av nolang" aria-hidden="true">' + (en ? 'A' : 'অ') + '</div>';
       document.body.insertBefore(h, document.body.firstChild);

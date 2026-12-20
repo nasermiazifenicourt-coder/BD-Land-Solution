@@ -194,11 +194,11 @@
   });
 
   /* ---------- নেভিগেশন ---------- */
-  const GCOL = { 'জরিপ ও ম্যাপ': '#0f5c4d', 'দলিল ও উত্তরাধিকার': '#7b3fe4', 'অফিস ও সূত্র': '#d98a1c', 'ক্যালকুলেটর': '#2a7fd4', 'ভাগ-বন্টন': '#c0463e' };
+  const GCOL = { 'জরিপ ও ম্যাপ': '#0f5c4d', 'দলিল ও উত্তরাধিকার': '#7b3fe4', 'অফিস ও সূত্র': '#d98a1c', 'ক্যালকুলেটর': '#2a7fd4', 'ভাগ-বন্টন': '#c0463e', 'অ্যাডভোকেট অ্যাসিস্ট্যান্টের ক্যালকুলেটর': '#2563eb' };
   function recent() { try { return JSON.parse(localStorage.getItem('bhumi_recent_v1') || '[]'); } catch (e) { return []; } }
   function home() {
     $title.textContent = 'BD Land Solution'; $app.replaceChildren();
-    const groups = {}; TOOLS.forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
+    const groups = {}; [...TOOLS].sort((x, y) => (y.group.indexOf('অ্যাডভোকেট') === 0) - (x.group.indexOf('অ্যাডভোকেট') === 0)).forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
     if (homeHook) homeHook();
     const tile = t => h('button', { class: 'tile', 'data-q': (t.name + ' ' + t.sub + ' ' + t.group).toLowerCase(), onclick() { open(t.id); } }, h('span', { class: 'ic', style: 'background:' + (GCOL[t.group] || '#0f5c4d') + '22' }, t.icon), h('b', {}, t.name), h('small', {}, t.sub));
     const list = h('div'), q = h('input', { class: 'hsearch', placeholder: '🔍 টুল খুঁজুন (যেমন: কোয়াড, শতক, উত্তরাধিকার)', oninput() { draw(); } });
