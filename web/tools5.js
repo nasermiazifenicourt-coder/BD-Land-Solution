@@ -43,16 +43,21 @@
     cut: ['60', '90', '100', '3000'], split: ['0 0\n100 0\n100 80\n0 60'], panto: ['4'], tofasil: ['123, 20\n124, 10.5', 'করিম, 1/2\nরহিম, 1/4\nসালমা, 1/4'],
     faraid: ['0', '1', '1', '2', '0', '0', '0'], area: { 'ত্রিভুজ': ['30', '40', '50'], 'চতুর্ভুজ (কর্ণসহ)': ['100', '60', '90', '60', '110'], 'গড় পদ্ধতি': ['100', '90', '60', '62'], 'ত্রিভুজ-শৃঙ্খল': ['30 40 50\n30 40 50'], 'স্থানাঙ্ক': ['0 0\n40 0\n40 30\n0 30'] }
   };
+  FIG.kml = function (g, x) { const P = (window.BhumiShared || {}).poly; if (!P || P.length < 3) return hint(g, 'কোয়াড মাস্টার বা এনিশেপ থেকে প্লট নিলে ছবি আসবে'); const m = fit(P); poly(g, P, m); };
+  FIG.khatian = function (g) { let st; try { st = JSON.parse(localStorage.getItem('bhumi_khatian_v1') || 'null'); } catch (e) {} if (!st) return hint(g, 'মালিক ও অংশ দিন'); const it = (st.owners || []).map(o => ({ t: o.name || 'মালিক', v: o.mode === 'frac' ? frac(o.val) : N(o.val) })).filter(o => o.v > 0); if (!it.length) return hint(g, 'মালিকের অংশ দিন (যেমন 1/2)'); bars(g, it.map(o => ({ v: o.v, t: o.t.slice(0, 12), s: bn(o.v * 100, 1) + '%' }))); };
+  EX.kml = null;
+  const FS = { anyshape: 1, mapmeasure: 1, mapjoint: 1, quad: 1 };
   const FIGMAP = { faraid: 'results', hindu: 'results' };
 
   function wrap(t) {
-    const old = t.build, id = t.id, fn = FIG[FIGMAP[id] || id];
-    if (!fn && !EX[id]) return;
+    const id = t.id, FSX = FS[id], old = t.build, fn = FIG[FIGMAP[id] || id];
+    if (!fn && !EX[id] && !FS[id]) return;
     t.build = function () {
       const nodes = old(), root = h('div'), cv = h('canvas', { width: W, height: H, class: 'qcv' }), cap = h('p', { class: 'note', style: 'margin:6px 0 0' }, 'লাইভ ছবি — মান বদলালে সাথে সাথে বদলায়');
-      const exBtn = EX[id] ? h('button', { class: 'chip', onclick: fill }, '✨ উদাহরণ দিয়ে দেখুন') : null;
+      const exBtn = EX[id] && fn ? h('button', { class: 'chip', onclick: fill }, '✨ উদাহরণ দিয়ে দেখুন') : null;
       const fig = panel(h('div', { class: 'qtop' }, h('b', {}, '🖼️ লাইভ ছবি'), exBtn || h('span')), cv, cap);
-      root.append(fig, ...nodes);
+      if (FSX) { const bt = h('button', { class: 'chip', onclick() { const on = root.classList.toggle('fsroot'); bt.textContent = on ? '✕ পূর্ণ পর্দা বন্ধ' : '⛶ পূর্ণ পর্দা'; } }, '⛶ পূর্ণ পর্দা'); root.append(h('div', { class: 'fsbar' }, bt)); }
+      if (fn || EX[id]) root.append(fig); root.append(...nodes);
       const ins = () => [...root.querySelectorAll('input:not([type=checkbox]),textarea')].filter(e => !fig.contains(e));
       function ctx() { const els = ins(); const chip = root.querySelector('.chips .chip.on'); return { t: els.map(e => e.value), s: [...root.querySelectorAll('select')].map(e => e.value), chip: chip ? chip.textContent.trim() : '', root }; }
       function paint() { const g = cv.getContext('2d'); if (!g) return; g.clearRect(0, 0, W, H); if (!fn) return hint(g, 'উদাহরণ দেখতে উপরের বাটন চাপুন'); try { fn(g, ctx()); } catch (e) { hint(g, ' '); } }

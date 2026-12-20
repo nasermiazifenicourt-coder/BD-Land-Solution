@@ -194,18 +194,30 @@
   });
 
   /* ---------- নেভিগেশন ---------- */
+  const GCOL = { 'জরিপ ও ম্যাপ': '#0f5c4d', 'দলিল ও উত্তরাধিকার': '#7b3fe4', 'অফিস ও সূত্র': '#d98a1c', 'ক্যালকুলেটর': '#2a7fd4', 'ভাগ-বন্টন': '#c0463e' };
+  function recent() { try { return JSON.parse(localStorage.getItem('bhumi_recent_v1') || '[]'); } catch (e) { return []; } }
   function home() {
     $title.textContent = 'BD Land Solution'; $app.replaceChildren();
     const groups = {}; TOOLS.forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
     if (homeHook) homeHook();
-    Object.keys(groups).forEach(g => {
-      $app.append(h('div', { class: 'sec' }, g));
-      $app.append(h('div', { class: 'grid' }, groups[g].map(t => h('button', { class: 'tile', onclick() { open(t.id); } }, h('span', { class: 'ic' }, t.icon), h('b', {}, t.name), h('small', {}, t.sub)))));
-    });
+    const tile = t => h('button', { class: 'tile', 'data-q': (t.name + ' ' + t.sub + ' ' + t.group).toLowerCase(), onclick() { open(t.id); } }, h('span', { class: 'ic', style: 'background:' + (GCOL[t.group] || '#0f5c4d') + '22' }, t.icon), h('b', {}, t.name), h('small', {}, t.sub));
+    const list = h('div'), q = h('input', { class: 'hsearch', placeholder: '🔍 টুল খুঁজুন (যেমন: কোয়াড, শতক, উত্তরাধিকার)', oninput() { draw(); } });
+    let cat = '';
+    const chips = h('div', { class: 'chips hchips' });
+    function draw() {
+      const k = q.value.trim().toLowerCase(); chips.replaceChildren(...['', ...Object.keys(groups)].map(g => h('button', { class: 'chip' + (cat === g ? ' on' : ''), onclick() { cat = g; draw(); } }, g || 'সব')));
+      list.replaceChildren();
+      const rec = recent().map(id => TOOLS.find(t => t.id === id)).filter(Boolean).slice(0, 4);
+      if (!k && !cat && rec.length) list.append(h('div', { class: 'sec' }, '🕘 সম্প্রতি ব্যবহৃত'), h('div', { class: 'grid' }, rec.map(tile)));
+      let n = 0;
+      Object.keys(groups).forEach(g => { if (cat && cat !== g) return; const ts = groups[g].filter(t => !k || (t.name + ' ' + t.sub + ' ' + g).toLowerCase().includes(k)); if (!ts.length) return; n += ts.length; list.append(h('div', { class: 'sec' }, g + ' · ' + C.toBnDigits(ts.length)), h('div', { class: 'grid' }, ts.map(tile))); });
+      if (!n) list.append(h('p', { class: 'note' }, 'কোনো টুল পাওয়া যায়নি'));
+    }
+    $app.append(q, chips, list); draw();
   }
   let homeHook = null;
   function open(id) {
-    const t = TOOLS.find(x => x.id === id); $title.textContent = t.name; $app.replaceChildren(h('button', { class: 'back', onclick: home }, '← সব টুল'), ...t.build()); window.scrollTo(0, 0);
+    const t = TOOLS.find(x => x.id === id); try { const r = recent().filter(x => x !== id); r.unshift(id); localStorage.setItem('bhumi_recent_v1', JSON.stringify(r.slice(0, 8))); } catch (e) {} $title.textContent = t.name; $app.replaceChildren(h('button', { class: 'back', onclick: home }, '← সব টুল'), ...t.build()); window.scrollTo(0, 0);
   }
 
   /* ---------- লগইন ---------- */
