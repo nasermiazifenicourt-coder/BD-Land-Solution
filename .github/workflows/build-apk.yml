@@ -22,6 +22,7 @@ jobs:
         run: |
           node tests/core.test.js
           node tests/divide.test.js
+          node tests/engines2.test.js
 
       - uses: actions/setup-java@v4
         with:

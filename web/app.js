@@ -2,7 +2,7 @@
   'use strict';
   const C = window.Core, $app = document.getElementById('app'), $title = document.getElementById('title'), $user = document.getElementById('userBtn');
   const PREF_KEY = 'bhumi_prefs_v1';
-  let prefs = Object.assign({}, C.DEFAULT_PREFS);
+  let prefs = Object.assign({ lenMode: 'ftin', reporter: {} }, C.DEFAULT_PREFS);
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
   const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
 
@@ -201,7 +201,6 @@
       $app.append(h('div', { class: 'sec' }, g));
       $app.append(h('div', { class: 'grid' }, groups[g].map(t => h('button', { class: 'tile', onclick() { open(t.id); } }, h('span', { class: 'ic' }, t.icon), h('b', {}, t.name), h('small', {}, t.sub)))));
     });
-    $app.append(h('p', { class: 'note', style: 'margin-top:22px' }, 'আরও টুল (উত্তরাধিকার, জমি ভাগ, সার্ভেয়ার মেমো, ম্যাপ) ধাপে ধাপে যুক্ত হবে।'));
   }
   function open(id) {
     const t = TOOLS.find(x => x.id === id); $title.textContent = t.name; $app.replaceChildren(h('button', { class: 'back', onclick: home }, '← সব টুল'), ...t.build()); window.scrollTo(0, 0);
@@ -227,5 +226,6 @@
     home();
     Auth.revalidate().then(r => { if (!r) loginView('সেশনের মেয়াদ শেষ, আবার লগইন করুন'); });
   }
-  start();
+  window.BhumiUI = { h, field, unitSelect, table, areaRows, runner, need, num, bn, panel, tool, prefs, savePrefs, home, open };
+  window.addEventListener('load', start);
 })();
