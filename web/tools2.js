@@ -22,6 +22,14 @@
     pa.replaceChildren(head, node.cloneNode(true), h('p', { class: 'pf' }, 'BD Land Solution দিয়ে তৈরি। মাঠের মাপ ও কাগজ মিলিয়ে নিয়ে ব্যবহার করুন।'));
     if (window.AndroidBridge && window.AndroidBridge.print) window.AndroidBridge.print(title); else window.print();
   }
+  SHARED.printReport = printReport; SHARED.saveFile = saveFile;
+  const RKEY = 'bhumi_report_v1';
+  function addToReport(title, node) {
+    let a = []; try { a = JSON.parse(localStorage.getItem(RKEY) || '[]'); } catch (e) {}
+    a.push({ id: Date.now() + '' + Math.floor(Math.random() * 999), title, html: node.innerHTML });
+    try { localStorage.setItem(RKEY, JSON.stringify(a)); alert('রিপোর্টে যোগ হয়েছে (প্রিন্ট স্টুডিওতে দেখুন)'); } catch (e) { alert('জায়গা নেই, কিছু অংশ মুছুন'); }
+  }
+  const reportBtns = (title, getNode) => h('div', { class: 'row noprint' }, act('প্রিন্ট / PDF', () => { try { printReport(title, getNode()); } catch (e) { alert('আগে হিসাব করুন'); } }), act('রিপোর্টে যোগ', () => { try { addToReport(title, getNode()); } catch (e) { alert('আগে হিসাব করুন'); } }));
   const sqftBoth = a => bn(a, 2) + ' বর্গফুট · ' + bn(a / SHOTOK, 4) + ' শতক';
   const act = (label, fn, cls) => h('button', { class: 'btn small ' + (cls || 'sec2'), onclick: fn }, label);
   function onEdge(P, pt) {
@@ -54,8 +62,10 @@
       g.fillStyle = '#e7f1ee'; g.strokeStyle = '#0f5c4d'; g.lineWidth = 2.5; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); g.fill(); g.stroke();
       g.setLineDash([6, 5]); g.strokeStyle = '#d98a1c'; g.lineWidth = 1.5; g.beginPath(); const k = q.diagKind === 'AC' ? [0, 2] : [1, 3]; g.moveTo(X(P[k[0]][0]), Y(P[k[0]][1])); g.lineTo(X(P[k[1]][0]), Y(P[k[1]][1])); g.stroke(); g.setLineDash([]);
       g.fillStyle = '#1d2b27'; g.font = 'bold 15px sans-serif'; ['A', 'B', 'C', 'D'].forEach((n, i) => g.fillText(n, X(P[i][0]) + (i === 0 || i === 3 ? -18 : 8), Y(P[i][1]) + (i < 2 ? -8 : 18)));
-      g.font = '13px sans-serif'; g.fillStyle = '#0f5c4d'; const lens = [s.N, s.E, s.S, s.W];
-      P.forEach((p, i) => { const b = P[(i + 1) % 4]; g.fillText(E.fmtFtIn(lens[i]), (X(p[0]) + X(b[0])) / 2 - 36, (Y(p[1]) + Y(b[1])) / 2 + (i === 0 ? -12 : i === 2 ? 20 : 4)); });
+      g.font = '13px sans-serif'; g.fillStyle = '#0f5c4d'; g.textAlign = 'center'; const lens = [s.N, s.E, s.S, s.W];
+      const cx = P.reduce((a, p) => a + X(p[0]), 0) / 4, cy = P.reduce((a, p) => a + Y(p[1]), 0) / 4;
+      P.forEach((p, i) => { const b = P[(i + 1) % 4], mx = (X(p[0]) + X(b[0])) / 2, my = (Y(p[1]) + Y(b[1])) / 2, dx = mx - cx, dy = my - cy, dl = Math.hypot(dx, dy) || 1; g.fillText(E.fmtFtIn(lens[i]), mx + dx / dl * 52, my + dy / dl * 16 + 4); });
+      g.textAlign = 'start';
     }
     function calc() {
       const s = { N: L(fN), E: L(fE), S: L(fS), W: L(fW) }; let ex;
@@ -93,9 +103,9 @@
       box.append(h('p', { class: 'note' }, 'মাঠে খুঁটি বসাতে কোণা থেকে দেওয়া দূরত্ব ব্যবহার করুন। অসম আকৃতিতে রেখা ঠিক কোথায় পড়ল দাগ দিয়ে মিলিয়ে নিন।'));
       return box;
     });
-    return [panel(h('label', {}, 'দৈর্ঘ্য লেখার নিয়ম'), mode, h('div', { class: 'dyn' }, fN.wrap, fS.wrap, fW.wrap, fE.wrap), h('label', {}, 'ক্ষেত্রফলের পদ্ধতি'), method, extra.wrap, run, out, cv),
+    return [panel(h('label', {}, 'দৈর্ঘ্য লেখার নিয়ম'), mode, h('div', { class: 'dyn' }, fN.wrap, fE.wrap, fW.wrap, fS.wrap), h('label', {}, 'ক্ষেত্রফলের পদ্ধতি'), method, extra.wrap, run, out, cv),
       panel(h('b', {}, 'জমি ভাগ'), wts.wrap, h('label', {}, 'ভাগের রেখার দিক'), dirSel, doDiv, divOut),
-      panel(act('রিপোর্ট প্রিন্ট / PDF', () => { if (!last) { out.replaceChildren(h('div', { class: 'err' }, 'আগে হিসাব করুন')); return; } printReport('চতুর্ভুজ জমির ক্ষেত্রফল', h('div', {}, out.cloneNode(true), divOut.cloneNode(true))); }))];
+      panel(reportBtns('চতুর্ভুজ জমির ক্ষেত্রফল', () => { if (!last) throw new Error(); return h('div', {}, out.cloneNode(true), divOut.cloneNode(true)); }))];
   });
 
   /* ================= খতিয়ান বিশ্লেষণ ================= */
@@ -143,7 +153,7 @@
     return [panel(h('b', {}, 'খতিয়ানের তথ্য'), h('div', { class: 'dyn' }, infoKeys.map(([k, l]) => h('div', {}, h('label', {}, l), inp(st.info, k, l)))), h('label', {}, 'খতিয়ানের ধরন'), typeSel),
       panel(h('b', {}, 'মালিক ও অংশ'), oBox, act('+ মালিক যোগ', () => { st.owners.push({ name: '', mode: 'frac', val: '' }); persist(); drawOwners(); }, 'sec2')),
       panel(h('b', {}, 'দাগ'), dBox, act('+ দাগ যোগ', () => { st.dags.push({ no: '', cls: '', total: '', k: '' }); persist(); drawDags(); }, 'sec2')),
-      panel(run, out, h('div', { class: 'row', style: 'margin-top:10px' }, act('প্রিন্ট / PDF', () => printReport('খতিয়ান বিশ্লেষণ', out)), act('সব মুছুন', () => { if (confirm('সব তথ্য মুছবেন?')) { st = { info: {}, owners: [{ name: '', mode: 'frac', val: '' }], dags: [{ no: '', cls: '', total: '', k: '' }] }; persist(); U.open('khatian'); } })))];
+      panel(run, out, h('div', { class: 'row', style: 'margin-top:10px' }, act('প্রিন্ট / PDF', () => printReport('খতিয়ান বিশ্লেষণ', out)), act('রিপোর্টে যোগ', () => addToReport('খতিয়ান বিশ্লেষণ', out)), act('সব মুছুন', () => { if (confirm('সব তথ্য মুছবেন?')) { st = { info: {}, owners: [{ name: '', mode: 'frac', val: '' }], dags: [{ no: '', cls: '', total: '', k: '' }] }; persist(); U.open('khatian'); } })))];
   });
 
   /* ================= মুসলিম ফারায়েজ ================= */
@@ -163,7 +173,7 @@
       return box;
     });
     return [panel(h('div', { class: 'dyn' }, keys.map(([k]) => fs[k].wrap)), h('label', {}, [orph, ' মৃত পুত্রের সন্তান পিতার অংশ পাবে (মুসলিম পারিবারিক আইন অধ্যাদেশ ১৯৬১, ধারা ৪)']), land.wrap, run, out),
-      panel(act('প্রিন্ট / PDF', () => printReport('মুসলিম উত্তরাধিকার হিসাব', out)))];
+      panel(reportBtns('মুসলিম উত্তরাধিকার হিসাব', () => out))];
   });
 
   /* ================= হিন্দু উত্তরাধিকার (প্রাথমিক) ================= */
@@ -235,11 +245,12 @@
     const fileIn = h('input', { type: 'file', accept: 'image/*' }), cv = h('canvas', { class: 'cv', style: 'touch-action:manipulation' }), wrap = h('div', { class: 'cvwrap' }, cv), zoom = h('input', { type: 'range', min: 1, max: 5, step: 0.25, value: 1 });
     const modeSel = h('select', {}, h('option', { value: 'cal' }, '১. স্কেল ঠিক করুন (দুই বিন্দু)'), h('option', { value: 'len' }, '২. দূরত্ব মাপুন'), h('option', { value: 'area' }, '৩. ক্ষেত্রফল মাপুন'));
     const known = h('input', { placeholder: 'ওই দুই বিন্দুর আসল দূরত্ব (ফুট.ইঞ্চি)', inputmode: 'decimal' }), lm = h('select', {}, h('option', { value: 'ftin' }, 'ফুট.ইঞ্চি'), h('option', { value: 'ft' }, 'দশমিক ফুট'), h('option', { value: 'm' }, 'মিটার'));
-    const out = h('div'); let img = null, pts = { cal: [], len: [], area: [] }, ppf = null;
+    const out = h('div'), dOut = h('div'), dW = h('input', { value: '1:1', placeholder: 'অনুপাত 1:1:2' }), dE = h('input', { placeholder: 'কোন বাহুর সমান্তরাল (১ = প্রথম দুই বিন্দু)', value: '1', inputmode: 'numeric' }); let img = null, pts = { cal: [], len: [], area: [] }, ppf = null, cuts = [];
     function redraw() {
       if (!img) return; const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
       const cols = { cal: '#d98a1c', len: '#0f5c4d', area: '#b3261e' }, r = Math.max(4, img.width / 160);
       Object.keys(pts).forEach(k => { const a = pts[k]; if (!a.length) return; g.strokeStyle = g.fillStyle = cols[k]; g.lineWidth = r / 2; g.beginPath(); a.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (k === 'area' && a.length > 2) g.closePath(); g.stroke(); a.forEach(p => { g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); }); });
+      g.strokeStyle = '#7b3fe4'; g.lineWidth = r / 2; g.setLineDash([r * 2, r]); cuts.forEach(ct => ct.line.forEach(sg => { g.beginPath(); g.moveTo(sg[0][0] * ppf, sg[0][1] * ppf); g.lineTo(sg[1][0] * ppf, sg[1][1] * ppf); g.stroke(); })); g.setLineDash([]);
       const o = []; if (pts.cal.length === 2) { const px = Math.hypot(pts.cal[0][0] - pts.cal[1][0], pts.cal[0][1] - pts.cal[1][1]); o.push(['ক্যালিব্রেশন দূরত্ব', bn(px, 1) + ' পিক্সেল']); const kv = E.parseLen(known.value, lm.value); if (isFinite(kv) && kv > 0) { ppf = px / kv; o.push(['স্কেল', bn(ppf, 3) + ' পিক্সেল = ১ ফুট']); } }
       if (ppf && pts.len.length > 1) { let s = 0; for (let i = 1; i < pts.len.length; i++) s += Math.hypot(pts.len[i][0] - pts.len[i - 1][0], pts.len[i][1] - pts.len[i - 1][1]); o.push(['মাপা দূরত্ব', E.fmtFtIn(s / ppf) + ' (' + bn(s / ppf, 3) + ' ফুট)']); }
       if (ppf && pts.area.length > 2) { const a = Math.abs(D.area(pts.area)) / (ppf * ppf); o.push(['ক্ষেত্রফল', sqftBoth(a)]); }
@@ -251,7 +262,13 @@
     zoom.oninput = () => { cv.style.width = (100 * zoom.value) + '%'; };
     known.oninput = lm.onchange = redraw;
     return [panel(h('b', {}, 'সরকারি ম্যাপ পোর্টাল'), h('p', { class: 'note' }, 'মৌজা ম্যাপ সরকারি পোর্টাল থেকে (ফি লাগতে পারে) নিন, ছবি/স্ক্রিনশট করে এখানে খুলুন।'), h('div', { class: 'row' }, h('a', { class: 'btn small sec2', href: 'https://map.land.gov.bd', target: '_blank', rel: 'noopener' }, 'map.land.gov.bd'), h('a', { class: 'btn small sec2', href: 'https://eporcha.gov.bd', target: '_blank', rel: 'noopener' }, 'eporcha.gov.bd'))),
-      panel(h('label', {}, 'ম্যাপের ছবি খুলুন'), fileIn, h('label', {}, 'কাজ'), modeSel, known, lm, h('label', {}, 'জুম'), zoom, wrap, out, h('div', { class: 'row' }, act('শেষ বিন্দু বাতিল', () => { const a = pts[modeSel.value]; a.pop(); redraw(); }), act('এই কাজের সব বিন্দু মুছুন', () => { pts[modeSel.value] = []; if (modeSel.value === 'cal') ppf = null; redraw(); }))),
+      panel(h('label', {}, 'ম্যাপের ছবি খুলুন'), fileIn, h('label', {}, 'কাজ'), modeSel, known, lm, h('label', {}, 'জুম'), zoom, wrap, out, h('div', { class: 'row' }, act('শেষ বিন্দু বাতিল', () => { const a = pts[modeSel.value]; a.pop(); cuts = []; redraw(); }), act('এই কাজের সব বিন্দু মুছুন', () => { pts[modeSel.value] = []; cuts = []; if (modeSel.value === 'cal') ppf = null; redraw(); }))),
+      panel(h('b', {}, 'মাপা জমি ভাগ করুন'), h('p', { class: 'note' }, '৩-এ ক্ষেত্রফলের বিন্দু দিয়ে জমি ঘিরে নিন, তারপর ভাগ করুন।'), h('label', {}, 'অংশের অনুপাত'), dW, h('label', {}, 'যে বাহুর সমান্তরাল রেখা (বাহু নম্বর)'), dE, runner('ম্যাপে ভাগ করুন', dOut, () => {
+        if (!ppf) throw new Error('আগে স্কেল ঠিক করুন'); if (pts.area.length < 3) throw new Error('কমপক্ষে ৩টি বিন্দু দিয়ে জমি ঘিরুন (৩ নম্বর কাজ)');
+        const P = pts.area.map(p => [p[0] / ppf, p[1] / ppf]), w = dW.value.split(/[:\s,]+/).filter(Boolean).map(C.parseNum); need(...w); if (w.length < 2) throw new Error('কমপক্ষে দুটি অংশ দিন');
+        const e = Math.round(C.parseNum(dE.value)); if (!(e >= 1 && e <= P.length)) throw new Error('বাহু নম্বর ১ থেকে ' + P.length); const sp = D.splitByWeights(P, D.normalFromEdge(P, e - 1), w); cuts = sp.cuts; redraw();
+        const box = h('div', { class: 'res' }); box.append(table(sp.areas.map((a, i) => ['অংশ ' + bd(i + 1), sqftBoth(a)]))); sp.cuts.forEach(ct => box.append(table([['রেখা ' + bd(ct.index) + ' এর দৈর্ঘ্য', E.fmtFtIn(ct.length)]]))); return box;
+      }), dOut),
       h('p', { class: 'note' }, 'ছবির ভাঁজ, স্ক্যানের বিকৃতি ও ক্যালিব্রেশনের ভুলে মাপ বদলায়। বড় আসল দূরত্ব দিয়ে ক্যালিব্রেট করলে নির্ভুলতা বাড়ে।')];
   });
 

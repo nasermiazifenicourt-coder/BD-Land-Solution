@@ -9,7 +9,7 @@ w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () =
 w.fetch = () => Promise.reject(new Error('Failed to fetch'));
 w.localStorage.setItem('bhumi_session_v1', JSON.stringify({ token: 'x', name: 'পরীক্ষা', verifiedAt: Date.now() }));
 w.URL.createObjectURL = () => 'blob:x'; w.HTMLAnchorElement.prototype.click = () => {}; w.scrollTo = () => {}; w.alert = () => {}; w.confirm = () => true; w.print = () => { w.__printed = true; };
-['core.js', 'divide.js', 'auth.js', 'engines2.js', 'app.js', 'tools2.js'].forEach(f => w.eval(fs.readFileSync(path.join(W, f), 'utf8')));
+['core.js', 'divide.js', 'auth.js', 'engines2.js', 'app.js', 'tools2.js', 'tools3.js'].forEach(f => w.eval(fs.readFileSync(path.join(W, f), 'utf8')));
 w.dispatchEvent(new w.Event('load'));
 const d = w.document;
 const tiles = [...d.querySelectorAll('.tile')]; console.log('টাইল:', tiles.length);
